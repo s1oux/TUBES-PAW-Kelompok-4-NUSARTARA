@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BahanBaku extends Model
 {
@@ -17,6 +18,11 @@ class BahanBaku extends Model
             'stok' => 'decimal:2',
             'stok_minimum' => 'decimal:2',
         ];
+    }
+
+    public function resep(): HasMany
+    {
+        return $this->hasMany(Resep::class, 'bahan_baku_id');
     }
 
     /** Bahan yang stoknya sudah di bawah atau sama dengan batas minimum */

@@ -1,14 +1,3 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    @include('layouts.head')
-</head>
-<body class="bg-gray-100 font-sans antialiased text-gray-900">
-    <div class="min-h-screen flex flex-col items-center pt-6 sm:justify-center sm:pt-0">
-        <a href="{{ route('home') }}" class="text-xl font-bold text-gray-800">{{ config('app.name') }}</a>
-        <div class="mt-6 w-full overflow-hidden bg-white px-6 py-6 shadow-md sm:max-w-md sm:rounded-lg">
-            {{ $slot }}
-        </div>
-    </div>
-</body>
-</html>
+<!DOCTYPE html><html lang="id"><head>@include('layouts.head')</head><body class="min-h-screen bg-gray-100 font-sans antialiased text-gray-900"><div class="grid min-h-screen lg:grid-cols-2">
+<section class="relative hidden overflow-hidden bg-[#292B27] p-12 text-white lg:flex lg:flex-col lg:justify-between"><a href="{{ route('home') }}" class="flex items-center gap-3"><span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#A64B2A] text-2xl">🍲</span><span><strong class="block text-lg">Catering Bu Sar</strong><small class="text-xs tracking-widest text-stone-400">CATERING MANAGEMENT</small></span></a><div class="relative z-10 max-w-lg"><p class="mb-4 text-xs font-bold uppercase tracking-[.22em] text-[#D99A55]">Rasa yang menyatukan</p><h1 class="text-5xl font-semibold leading-tight">Hidangan hangat untuk setiap momen.</h1><p class="mt-5 max-w-md leading-7 text-stone-300">Kelola kebutuhan catering proyek Anda dengan lebih praktis bersama Catering Bu Sar.</p></div><p class="text-xs text-stone-500">© {{ date('Y') }} Catering Bu Sar</p><div class="absolute -bottom-24 -right-16 h-80 w-80 rounded-full border-[36px] border-[#66765B]/40"></div></section>
+<section class="flex min-h-screen flex-col items-center justify-center px-5 py-10 sm:px-8"><a href="{{ route('home') }}" class="mb-7 text-lg font-bold lg:hidden">🍲 Catering Bu Sar</a><div class="w-full max-w-md rounded-2xl border border-[#E9E2D8] bg-white p-7 shadow-xl shadow-stone-900/5 sm:p-9">{{ $slot }}</div><a href="{{ route('home') }}" class="mt-6 text-sm text-gray-500 hover:text-[#A64B2A]">← Kembali ke katalog menu</a></section></div></body></html>

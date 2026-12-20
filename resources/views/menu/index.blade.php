@@ -1,15 +1,17 @@
 <x-app-layout>
-    <div class="bg-gray-800 text-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <h1 class="text-3xl font-bold">{{ config('app.name') }}</h1>
-            <p class="mt-2 text-gray-300 max-w-2xl">Nasi box, prasmanan, snack box, dan tumpeng untuk acara Anda. Minimal pemesanan {{ config('catering.min_porsi') }} porsi.</p>
+    <div class="relative overflow-hidden bg-[#292B27] text-white">
+        <div class="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <p class="mb-3 text-xs font-bold uppercase tracking-[.22em] text-[#D99A55]">Rasa yang menyatukan</p>
+            <h1 class="max-w-2xl text-4xl font-semibold leading-tight">Hidangan hangat untuk setiap momen.</h1>
+            <p class="mt-4 max-w-xl leading-7 text-stone-300">Nasi box, prasmanan, snack box, dan tumpeng untuk acara Anda. Minimal pemesanan {{ config('catering.min_porsi') }} porsi.</p>
             @guest
-                <div class="mt-5 flex gap-3">
-                    <x-btn-link :href="route('register')" variant="secondary">Daftar untuk Memesan</x-btn-link>
-                    <a href="{{ route('login') }}" class="inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white underline">Masuk</a>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <a href="{{ route('register') }}" class="inline-flex items-center rounded-lg bg-[#A64B2A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#873B21]">Daftar untuk Memesan</a>
+                    <a href="{{ route('login') }}" class="inline-flex items-center rounded-lg border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">Masuk</a>
                 </div>
             @endguest
         </div>
+        <div class="absolute -bottom-24 -right-16 h-72 w-72 rounded-full border-[32px] border-[#66765B]/40"></div>
     </div>
 
     <div class="py-8">

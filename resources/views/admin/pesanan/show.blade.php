@@ -4,6 +4,37 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
             @include('partials.pesanan-detail')
+
+            <div class="rounded-lg bg-white p-6 shadow-sm">
+                <h3 class="font-semibold text-gray-800">Estimasi kebutuhan bahan baku</h3>
+                @if ($kebutuhan->isEmpty())
+                    <p class="mt-2 text-sm text-gray-500">Resep menu pada pesanan ini belum diisi.</p>
+                @else
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="min-w-full text-sm">
+                            <thead class="text-left text-xs uppercase text-gray-500">
+                                <tr><th class="py-2 pr-4">Bahan</th><th class="py-2 pr-4 text-right">Dibutuhkan</th><th class="py-2 pr-4 text-right">Stok saat ini</th><th class="py-2">Status</th></tr>
+                            </thead>
+                            <tbody class="divide-y">
+                                @foreach ($kebutuhan as $k)
+                                    <tr>
+                                        <td class="py-2 pr-4">{{ $k['nama'] }}</td>
+                                        <td class="py-2 pr-4 text-right">{{ round($k['perlu'], 2) }} {{ $k['satuan'] }}</td>
+                                        <td class="py-2 pr-4 text-right">{{ round($k['stok'], 2) }} {{ $k['satuan'] }}</td>
+                                        <td class="py-2">
+                                            @if ($k['stok'] >= $k['perlu'])
+                                                <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800">Cukup</span>
+                                            @else
+                                                <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">Kurang</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
         </div>
 
         <div class="space-y-6">
@@ -16,7 +47,7 @@
                                   @if ($next === 'dibatalkan') onsubmit="return confirm('Batalkan pesanan ini? Stok porsi akan dikembalikan.')" @endif>
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="status" value="{{ $next }}">
-                                <button class="w-full rounded-md border px-4 py-2 text-sm font-medium {{ $next === 'dibatalkan' ? 'border-red-300 text-red-700 hover:bg-red-50' : 'border-indigo-300 text-indigo-700 hover:bg-indigo-50' }}">
+                                <button class="w-full rounded-md border px-4 py-2 text-sm font-medium {{ $next === 'dibatalkan' ? 'border-red-300 text-red-700 hover:bg-red-50' : 'border-[#A64B2A]/40 text-[#A64B2A] hover:bg-[#F1E5D8]' }}">
                                     {{ $next === 'dibatalkan' ? 'Batalkan pesanan' : 'Ubah ke: ' . \App\Models\Pesanan::STATUS[$next] }}
                                 </button>
                             </form>

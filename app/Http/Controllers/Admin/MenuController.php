@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BahanBaku;
 use App\Models\KategoriMenu;
 use App\Models\Menu;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class MenuController extends Controller
@@ -34,6 +36,8 @@ class MenuController extends Controller
         return view('admin.menu.form', [
             'menu' => new Menu(['tersedia' => true, 'stok_porsi' => 0]),
             'kategori' => KategoriMenu::orderBy('nama')->get(),
+            'bahan' => BahanBaku::orderBy('nama')->get(),
+            'resepMap' => [],
         ]);
     }
 
@@ -46,8 +50,10 @@ class MenuController extends Controller
             $data['foto'] = $request->file('foto')->store('menu', 'public');
         }
 
-        unset($data['hapus_foto']);
-        Menu::create($data);
+        $resep = $data['resep'] ?? [];
+        unset($data['hapus_foto'], $data['resep']);
+        $menu = Menu::create($data);
+        $this->simpanResep($menu, $resep);
 
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil ditambahkan.');
     }
@@ -57,6 +63,8 @@ class MenuController extends Controller
         return view('admin.menu.form', [
             'menu' => $menu,
             'kategori' => KategoriMenu::orderBy('nama')->get(),
+            'bahan' => BahanBaku::orderBy('nama')->get(),
+            'resepMap' => $menu->resep->pluck('takaran_per_porsi', 'bahan_baku_id')->map(fn ($v) => (float) $v)->all(),
         ]);
     }
 
@@ -77,8 +85,10 @@ class MenuController extends Controller
             unset($data['foto']);
         }
 
-        unset($data['hapus_foto']);
+        $resep = $data['resep'] ?? [];
+        unset($data['hapus_foto'], $data['resep']);
         $menu->update($data);
+        $this->simpanResep($menu, $resep);
 
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil diperbarui.');
     }
@@ -97,6 +107,25 @@ class MenuController extends Controller
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil dihapus.');
     }
 
+    /** Simpan resep: hanya bahan yang takarannya diisi (> 0) */
+    private function simpanResep(Menu $menu, array $resep): void
+    {
+        $baris = collect($resep)
+            ->filter(fn ($v) => $v !== null && $v !== '' && (float) $v > 0)
+            ->only(BahanBaku::pluck('id')->all());
+
+        DB::transaction(function () use ($menu, $baris) {
+            $menu->resep()->delete();
+
+            foreach ($baris as $bahanId => $takaran) {
+                $menu->resep()->create([
+                    'bahan_baku_id' => (int) $bahanId,
+                    'takaran_per_porsi' => (float) $takaran,
+                ]);
+            }
+        });
+    }
+
     private function validated(Request $request): array
     {
         return $request->validate([
@@ -107,6 +136,8 @@ class MenuController extends Controller
             'stok_porsi' => ['required', 'integer', 'min:0', 'max:1000000'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'hapus_foto' => ['nullable', 'boolean'],
+            'resep' => ['nullable', 'array'],
+            'resep.*' => ['nullable', 'numeric', 'min:0', 'max:999999'],
         ]);
     }
 }

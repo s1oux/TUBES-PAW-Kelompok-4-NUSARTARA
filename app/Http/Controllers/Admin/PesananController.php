@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
+use App\Models\Resep;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,7 +46,30 @@ class PesananController extends Controller
     {
         $pesanan->load(['pelanggan.user', 'detail', 'riwayatStatus.user']);
 
-        return view('admin.pesanan.show', compact('pesanan'));
+        // Estimasi kebutuhan bahan = qty menu x takaran resep, dijumlah per bahan
+        $kebutuhan = Resep::with('bahan')
+            ->whereIn('menu_id', $pesanan->detail->pluck('menu_id'))
+            ->get()
+            ->groupBy('bahan_baku_id')
+            ->map(function ($baris) use ($pesanan) {
+                $perlu = 0;
+                foreach ($baris as $r) {
+                    $qty = $pesanan->detail->where('menu_id', $r->menu_id)->sum('qty');
+                    $perlu += (float) $r->takaran_per_porsi * $qty;
+                }
+                $bahan = $baris->first()->bahan;
+
+                return [
+                    'nama' => $bahan->nama,
+                    'satuan' => $bahan->satuan,
+                    'perlu' => $perlu,
+                    'stok' => (float) $bahan->stok,
+                ];
+            })
+            ->sortBy('nama')
+            ->values();
+
+        return view('admin.pesanan.show', compact('pesanan', 'kebutuhan'));
     }
 
     public function updateStatus(Request $request, Pesanan $pesanan)

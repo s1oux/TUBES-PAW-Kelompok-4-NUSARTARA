@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             KategoriMenuSeeder::class,
             MenuSeeder::class,
             BahanBakuSeeder::class,
+            ResepSeeder::class,
             PesananSeeder::class,
         ]);
     }

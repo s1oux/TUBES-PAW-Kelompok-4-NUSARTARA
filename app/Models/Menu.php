@@ -41,6 +41,11 @@ class Menu extends Model
         return $this->hasMany(PesananDetail::class);
     }
 
+    public function resep(): HasMany
+    {
+        return $this->hasMany(Resep::class);
+    }
+
     /** Menu yang boleh dipesan: ditandai tersedia dan stok porsi > 0 */
     public function scopeBisaDipesan(Builder $query): Builder
     {

@@ -1,133 +1,26 @@
 @php
-    $user = auth()->user();
-    $links = [];
-    $master = [];
-
-    if ($user && ($user->isPemilik() || $user->isTimCatering())) {
-        $links[] = ['Dashboard', route('dashboard'), request()->routeIs('dashboard')];
-        $links[] = ['Pesanan', route('admin.pesanan.index'), request()->routeIs('admin.pesanan.*')];
-        $master = [
-            ['Menu', route('admin.menu.index')],
-            ['Kategori Menu', route('admin.kategori.index')],
-            ['Bahan Baku', route('admin.bahan-baku.index')],
-        ];
-        if ($user->isPemilik()) {
-            $master[] = ['Pelanggan', route('admin.pelanggan.index')];
-            $links[] = ['Laporan', route('admin.laporan.index'), request()->routeIs('admin.laporan.*')];
-            $links[] = ['Pengguna', route('admin.users.index'), request()->routeIs('admin.users.*')];
-        }
-    } else {
-        $links[] = ['Katalog Menu', route('home'), request()->routeIs('home')];
-        if ($user) {
-            $links[] = ['Dashboard', route('dashboard'), request()->routeIs('dashboard')];
-            $links[] = ['Pesanan Saya', route('pesanan.index'), request()->routeIs('pesanan.*')];
-        }
-    }
-
-    $masterAktif = request()->routeIs('admin.menu.*', 'admin.kategori.*', 'admin.bahan-baku.*', 'admin.pelanggan.*');
+$user=auth()->user();$isBackoffice=$user&&($user->isPemilik()||$user->isTimCatering());$links=[];$master=[];
+if($isBackoffice){$links=[['Dashboard','▦',route('dashboard'),request()->routeIs('dashboard')],['Pesanan Masuk','▤',route('admin.pesanan.index'),request()->routeIs('admin.pesanan.*')]];$master=[['Menu Catering','♨',route('admin.menu.index'),request()->routeIs('admin.menu.*')],['Kategori Menu','◇',route('admin.kategori.index'),request()->routeIs('admin.kategori.*')],['Bahan Baku','▣',route('admin.bahan-baku.index'),request()->routeIs('admin.bahan-baku.*')]];if($user->isPemilik()){$master[]=['Pelanggan','♧',route('admin.pelanggan.index'),request()->routeIs('admin.pelanggan.*')];$links[]=['Laporan','▥',route('admin.laporan.index'),request()->routeIs('admin.laporan.*')];$links[]=['Pengguna','♙',route('admin.users.index'),request()->routeIs('admin.users.*')];}}
+else{$links[]=['Katalog Menu','♨',route('home'),request()->routeIs('home')];if($user){$links[]=['Dashboard','▦',route('dashboard'),request()->routeIs('dashboard')];$links[]=['Pesanan Saya','▤',route('pesanan.index'),request()->routeIs('pesanan.*')];}}
 @endphp
-
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ $user ? route('dashboard') : route('home') }}" class="font-bold text-lg text-gray-800">
-                        {{ config('app.name') }}
-                    </a>
-                </div>
-
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    @foreach ($links as [$label, $url, $aktif])
-                        <x-nav-link :href="$url" :active="$aktif">{{ $label }}</x-nav-link>
-                    @endforeach
-
-                    @if ($master)
-                        <x-dropdown align="left" width="48">
-                            <x-slot name="trigger">
-                                <button type="button" class="inline-flex items-center h-16 px-1 pt-1 border-b-2 text-sm font-medium leading-5 transition duration-150 ease-in-out focus:outline-none {{ $masterAktif ? 'border-indigo-400 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
-                                    Data Master
-                                    <svg class="ms-1 h-4 w-4 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-                                </button>
-                            </x-slot>
-                            <x-slot name="content">
-                                @foreach ($master as [$label, $url])
-                                    <x-dropdown-link :href="$url">{{ $label }}</x-dropdown-link>
-                                @endforeach
-                            </x-slot>
-                        </x-dropdown>
-                    @endif
-                </div>
-            </div>
-
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                @auth
-                    <x-dropdown align="right" width="48">
-                        <x-slot name="trigger">
-                            <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                <div class="text-left">
-                                    <div>{{ $user->name }}</div>
-                                    <div class="text-xs text-gray-400">{{ $user->role_label }}</div>
-                                </div>
-                                <div class="ms-1">
-                                    <svg class="fill-current h-4 w-4" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-                                </div>
-                            </button>
-                        </x-slot>
-                        <x-slot name="content">
-                            <x-dropdown-link :href="route('profile.edit')">Profil Akun</x-dropdown-link>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">Keluar</x-dropdown-link>
-                            </form>
-                        </x-slot>
-                    </x-dropdown>
-                @else
-                    <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-gray-900">Masuk</a>
-                    <a href="{{ route('register') }}" class="ms-4 inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">Daftar</a>
-                @endauth
-            </div>
-
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            @foreach ($links as [$label, $url, $aktif])
-                <x-responsive-nav-link :href="$url" :active="$aktif">{{ $label }}</x-responsive-nav-link>
-            @endforeach
-            @foreach ($master as [$label, $url])
-                <x-responsive-nav-link :href="$url">{{ $label }}</x-responsive-nav-link>
-            @endforeach
-        </div>
-
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            @auth
-                <div class="px-4">
-                    <div class="font-medium text-base text-gray-800">{{ $user->name }}</div>
-                    <div class="font-medium text-sm text-gray-500">{{ $user->role_label }}</div>
-                </div>
-                <div class="mt-3 space-y-1">
-                    <x-responsive-nav-link :href="route('profile.edit')">Profil Akun</x-responsive-nav-link>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">Keluar</x-responsive-nav-link>
-                    </form>
-                </div>
-            @else
-                <div class="space-y-1">
-                    <x-responsive-nav-link :href="route('login')">Masuk</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('register')">Daftar</x-responsive-nav-link>
-                </div>
-            @endauth
-        </div>
-    </div>
-</nav>
+@if($isBackoffice)
+<aside class="cbs-sidebar" x-data="{open:false}">
+    <a href="{{ route('dashboard') }}" class="mb-8 flex items-center gap-3 px-2"><span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A64B2A] text-xl">🍲</span><span><strong class="block text-base text-white">Catering Bu Sar</strong><small class="text-[11px] tracking-wide text-stone-400">MANAGEMENT SYSTEM</small></span></a>
+    <button type="button" class="cbs-mobile-nav mb-3 rounded-lg bg-white/10 px-3 py-2 text-sm text-white" @click="open=!open">Menu navigasi <span class="float-right">☰</span></button>
+    <div class="cbs-sidebar-menu space-y-1" :class="{'!block':open}"><p class="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[.18em] text-stone-500">Menu utama</p>
+    @foreach($links as [$label,$icon,$url,$active])<a href="{{ $url }}" class="cbs-sidebar-link {{ $active?'active':'' }}"><span class="w-5 text-center">{{ $icon }}</span>{{ $label }}</a>@endforeach
+    <p class="px-3 pb-2 pt-6 text-[10px] font-bold uppercase tracking-[.18em] text-stone-500">Data operasional</p>
+    @foreach($master as [$label,$icon,$url,$active])<a href="{{ $url }}" class="cbs-sidebar-link {{ $active?'active':'' }}"><span class="w-5 text-center">{{ $icon }}</span>{{ $label }}</a>@endforeach</div>
+    <div class="mt-auto border-t border-white/10 pt-4"><div class="px-3 pb-3"><p class="truncate text-sm font-semibold text-white">{{ $user->name }}</p><p class="text-xs text-stone-400">{{ $user->role_label }}</p></div>
+    <a href="{{ route('profile.edit') }}" class="cbs-sidebar-link">♙ <span>Profil Akun</span></a><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="cbs-sidebar-link w-full text-left">↪ <span>Keluar</span></button></form></div>
+</aside>
+@else
+<nav class="cbs-topbar sticky top-0 z-30" x-data="{open:false}"><div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+<a href="{{ route('home') }}" class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A64B2A] text-lg text-white">🍲</span><span><strong class="block text-sm">Catering Bu Sar</strong><small class="block text-[10px] tracking-wider text-gray-500">HIDANGAN UNTUK SETIAP MOMEN</small></span></a>
+<button class="rounded-lg border border-gray-200 px-3 py-2 text-sm md:hidden" @click="open=!open" aria-label="Buka menu">☰</button>
+<div class="hidden items-center gap-2 md:flex">@foreach($links as [$label,$icon,$url,$active])<a href="{{ $url }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ $active?'bg-[#F1E5D8] text-[#A64B2A]':'text-gray-600 hover:bg-[#F4EFE7]' }}">{{ $label }}</a>@endforeach
+@auth<div class="ml-2 flex items-center gap-3 border-l border-gray-200 pl-4"><div class="text-right"><p class="text-xs font-semibold">{{ $user->name }}</p><p class="text-[11px] text-gray-500">{{ $user->role_label }}</p></div><a href="{{ route('profile.edit') }}" class="text-sm text-[#A64B2A]">Profil</a><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="rounded-lg bg-[#292B27] px-3 py-2 text-xs font-semibold text-white">Keluar</button></form></div>
+@else<a href="{{ route('login') }}" class="px-3 py-2 text-sm font-semibold">Masuk</a><a href="{{ route('register') }}" class="rounded-lg bg-[#A64B2A] px-4 py-2 text-sm font-semibold text-white">Daftar</a>@endauth</div></div>
+<div x-cloak x-show="open" class="border-t border-gray-200 bg-white px-4 py-3 md:hidden">@foreach($links as [$label,$icon,$url,$active])<a href="{{ $url }}" class="block rounded-lg px-3 py-2 text-sm {{ $active?'bg-[#F1E5D8] text-[#A64B2A]':'text-gray-700' }}">{{ $label }}</a>@endforeach
+@auth<a href="{{ route('profile.edit') }}" class="block px-3 py-2 text-sm">Profil Akun</a><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="px-3 py-2 text-sm">Keluar</button></form>@else<a href="{{ route('login') }}" class="block px-3 py-2 text-sm">Masuk</a><a href="{{ route('register') }}" class="block px-3 py-2 text-sm">Daftar</a>@endauth</div></nav>
+@endif

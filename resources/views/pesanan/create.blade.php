@@ -9,7 +9,7 @@
         }
     @endphp
 
-    <div class="rounded-md border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+    <div class="rounded-md border border-[#E9D8C4] bg-[#F8F1E7] p-4 text-sm text-[#873B21]">
         Minimal pemesanan <strong>{{ $minPorsi }} porsi</strong> (total semua menu).
     </div>
 

@@ -50,6 +50,10 @@ class BahanBakuController extends Controller
 
     public function destroy(BahanBaku $bahanBaku)
     {
+        if ($bahanBaku->resep()->exists()) {
+            return back()->with('error', 'Bahan baku tidak bisa dihapus karena dipakai di resep menu.');
+        }
+
         $bahanBaku->delete();
 
         return redirect()->route('admin.bahan-baku.index')->with('success', 'Bahan baku berhasil dihapus.');

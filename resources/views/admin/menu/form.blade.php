@@ -30,6 +30,24 @@
             <x-input-error :messages="$errors->get('foto')" class="mt-2" />
         </div>
 
+        <div>
+            <h3 class="text-sm font-semibold text-gray-800">Resep: bahan baku per 1 porsi <span class="font-normal text-gray-400">(opsional)</span></h3>
+            <p class="text-xs text-gray-500">Isi takaran untuk bahan yang dipakai menu ini, kosongkan jika tidak dipakai.</p>
+            <div class="mt-2 divide-y rounded-md border">
+                @forelse ($bahan as $b)
+                    <div class="flex items-center justify-between gap-3 px-3 py-2">
+                        <span class="text-sm">{{ $b->nama }} <span class="text-gray-400">({{ $b->satuan }})</span></span>
+                        <input type="number" min="0" step="0.001" name="resep[{{ $b->id }}]"
+                               value="{{ old('resep.' . $b->id, $resepMap[$b->id] ?? '') }}"
+                               class="w-28 rounded-md border-gray-300 text-right text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                @empty
+                    <p class="px-3 py-2 text-sm text-gray-500">Belum ada data bahan baku.</p>
+                @endforelse
+            </div>
+            <x-input-error :messages="$errors->get('resep.*')" class="mt-2" />
+        </div>
+
         <label class="inline-flex items-center">
             <input type="hidden" name="tersedia" value="0">
             <input type="checkbox" name="tersedia" value="1" class="rounded border-gray-300 text-indigo-600 shadow-sm" @checked(old('tersedia', $menu->tersedia))>
