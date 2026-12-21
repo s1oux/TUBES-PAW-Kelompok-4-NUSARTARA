@@ -74,12 +74,14 @@ class MenuController extends Controller
         $data['tersedia'] = $request->boolean('tersedia');
 
         if ($request->hasFile('foto')) {
-            if ($menu->foto) {
+            if ($menu->foto && ! str_starts_with($menu->foto, 'images/')) {
                 Storage::disk('public')->delete($menu->foto);
             }
             $data['foto'] = $request->file('foto')->store('menu', 'public');
         } elseif ($request->boolean('hapus_foto') && $menu->foto) {
-            Storage::disk('public')->delete($menu->foto);
+            if (! str_starts_with($menu->foto, 'images/')) {
+                Storage::disk('public')->delete($menu->foto);
+            }
             $data['foto'] = null;
         } else {
             unset($data['foto']);

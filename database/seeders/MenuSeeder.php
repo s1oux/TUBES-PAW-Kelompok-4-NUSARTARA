@@ -13,25 +13,32 @@ class MenuSeeder extends Seeder
         $kategori = KategoriMenu::pluck('id', 'nama');
 
         $data = [
-            ['Nasi Box', 'Nasi Box Ayam Bakar', 'Nasi, ayam bakar, lalapan, sambal, kerupuk', 25000, 200],
-            ['Nasi Box', 'Nasi Box Rendang', 'Nasi, rendang sapi, sayur, sambal', 32000, 150],
-            ['Nasi Box', 'Nasi Box Ikan Goreng', 'Nasi, ikan goreng, tumis kangkung, sambal', 27000, 150],
-            ['Prasmanan', 'Paket Prasmanan Standar', 'Nasi, 2 lauk, 1 sayur, kerupuk, buah (per porsi)', 45000, 300],
-            ['Prasmanan', 'Paket Prasmanan Premium', 'Nasi, 3 lauk, 2 sayur, sup, kerupuk, buah (per porsi)', 65000, 200],
-            ['Snack Box', 'Snack Box A', 'Risoles, lemper, kue lapis, air mineral', 15000, 250],
-            ['Snack Box', 'Snack Box B', 'Pastel, donat, puding, air mineral', 18000, 250],
-            ['Tumpeng', 'Tumpeng Mini (10 porsi)', 'Tumpeng nasi kuning lengkap dengan lauk pauk', 350000, 30],
+            ['Nasi Box', 'Nasi Bakar Bali Sambal Matah', 'Nasi Bakar Bali, Ayam Suwir Sambal Matah, Sate Lilit, Tumis Kacang Panjang, Tempe Orek, Telur Dadar Rawis, Sambal Matah, Kerupuk.', 35000, 200, 'images/menu/nasi-bakar-bali-sambal-matah.jpg'],
+            ['Nasi Box', 'Nasi Bogana', 'Nasi Putih, Empal Suwir, Ayam Suwir Serundeng, Tempe Orek, Mie Goreng, Telur Bacem, Tumis Kacang Panjang, Sambal, Kerupuk.', 35000, 150, 'images/menu/nasi-bogana.jpg'],
+            ['Nasi Box', 'Nasi Liwet Ayam', 'Nasi Liwet, Ayam Goreng Sambal Mangga, Tahu Goreng, Tempe Orek, Tumis Daun Pepaya, Sambal, Kerupuk.', 35000, 150, 'images/menu/nasi-liwet-ayam.jpg'],
+            ['Nasi Box', 'Nasi Rames Nusartara', 'Nasi Putih, Gurame Goreng Tepung, Tumis Buncis Jagung, Telur Dadar Rawis, Kentang Balado, Sambal, Kerupuk.', 32000, 300, 'images/menu/nasi-rames-nusartara.jpg'],
+            ['Prasmanan', 'Paket Prasmanan Standar', 'Nasi, 2 lauk, 1 sayur, kerupuk, buah (per porsi)', 45000, 300, 'images/menu/prasmanan-standar.jpg'],
+            ['Prasmanan', 'Paket Prasmanan Premium', 'Nasi, 3 lauk, 2 sayur, sup, kerupuk, buah (per porsi)', 65000, 200, 'images/menu/prasmanan-premium.jpg'],
+            ['Snack Box', 'Snack Box Isi 3', 'Risoles, lemper, kue lapis, air mineral', 15000, 250, 'images/menu/snack-box-a.jpg'],
+            ['Snack Box', 'Snack Box Isi 4', 'Pastel, donat, puding, air mineral', 18000, 250, 'images/menu/snack-box-b.jpg'],
+            ['Tumpeng', 'Tumpeng Mini (10 porsi)', 'Tumpeng nasi kuning lengkap dengan lauk pauk', 350000, 30, 'images/menu/tumpeng-mini.jpg'],
+            ['Tumpeng', 'Nasi Tumpeng Nusartara 20 Orang', 'Tumpeng nasi kuning lengkap dengan lauk paukNasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1200000, 20, 'images/menu/tumpeng-nusartara-20-orang.jpg'],
+            ['Tumpeng', 'Nasi Tumpeng Nusartara 30 Orang', 'Tumpeng nasi kuning lengkap dengan lauk paukNasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1500000, 18, 'images/menu/tumpeng-nusartara-30-orang.jpg'],
+            ['Tumpeng', 'Nasi Tumpeng Nusartara 40 Orang', 'Tumpeng nasi kuning lengkap dengan lauk paukNasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1800000, 25, 'images/menu/tumpeng-nusartara-40-orang.jpg'],
         ];
 
-        foreach ($data as [$kat, $nama, $deskripsi, $harga, $stok]) {
-            Menu::create([
-                'kategori_menu_id' => $kategori[$kat],
-                'nama' => $nama,
-                'deskripsi' => $deskripsi,
-                'harga' => $harga,
-                'stok_porsi' => $stok,
-                'tersedia' => true,
-            ]);
+        foreach ($data as [$kat, $nama, $deskripsi, $harga, $stok, $foto]) {
+            Menu::updateOrCreate(
+                ['nama' => $nama], // Patokan pencarian data lama
+                [
+                    'kategori_menu_id' => $kategori[$kat],
+                    'deskripsi' => $deskripsi,
+                    'harga' => $harga,
+                    'foto' => $foto,
+                    'stok_porsi' => $stok,
+                    'tersedia' => true,
+                ]
+            );
         }
     }
 }

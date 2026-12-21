@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 // ---------- Publik (tanpa login) ----------
 Route::get('/', [PublicMenuController::class, 'index'])->name('home');
+Route::get('/api/menu', [PublicMenuController::class, 'api'])->name('api.menu');
 
 // ---------- Tamu: masuk & daftar ----------
 Route::middleware('guest')->group(function () {

@@ -7,6 +7,6 @@
     <div class="{{ $isBackoffice ? 'cbs-content' : 'min-h-screen' }}">
         @isset($header)<header class="cbs-page-heading"><div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">{{ $header }}</div></header>@endisset
         <main>{{ $slot }}</main>
-        <footer class="px-6 py-6 text-center text-xs text-gray-400">© {{ date('Y') }} Catering Bu Sar · Sistem Informasi Pengelolaan Catering</footer>
+        <footer class="px-6 py-6 text-center text-xs text-gray-400">© {{ date('Y') }} NUSARTARA · Sistem Informasi Pengelolaan Catering</footer>
     </div>
 </body></html>

@@ -14,15 +14,15 @@ class UserSeeder extends Seeder
         User::forceCreate([
             'name' => 'Bu Sar',
             'email' => 'pemilik@catering.test',
-            'password' => 'password',
+            'password' => 'busardabest123',
             'role' => User::ROLE_PEMILIK,
             'email_verified_at' => now(),
         ]);
 
         User::forceCreate([
             'name' => 'Tim Dapur',
-            'email' => 'tim@catering.test',
-            'password' => 'password',
+            'email' => 'timdapur@catering.test',
+            'password' => 'timdapursibuk456',
             'role' => User::ROLE_TIM_CATERING,
             'email_verified_at' => now(),
         ]);
@@ -30,16 +30,16 @@ class UserSeeder extends Seeder
         $pelanggan = User::forceCreate([
             'name' => 'Budi Santoso',
             'email' => 'pelanggan@catering.test',
-            'password' => 'password',
+            'password' => 'rajakonsumen789',
             'role' => User::ROLE_PELANGGAN,
             'email_verified_at' => now(),
         ]);
 
         Pelanggan::create([
             'user_id' => $pelanggan->id,
-            'nama' => 'Budi Santoso',
-            'no_hp' => '081234567890',
-            'alamat' => 'Jl. Margonda Raya No. 10, Depok',
+            'nama' => 'Raina Yasmines',
+            'no_hp' => '087865992401',
+            'alamat' => 'Jl. Danau Sunter, Blok A No. 12, Jakarta Utara',
         ]);
     }
 }

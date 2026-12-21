@@ -54,6 +54,14 @@ class Menu extends Model
 
     public function getFotoUrlAttribute(): ?string
     {
-        return $this->foto ? Storage::disk('public')->url($this->foto) : null;
+        if (! $this->foto) {
+            return null;
+        }
+
+        if (str_starts_with($this->foto, 'images/')) {
+            return file_exists(public_path($this->foto)) ? asset($this->foto) : null;
+        }
+
+        return Storage::disk('public')->url($this->foto);
     }
 }

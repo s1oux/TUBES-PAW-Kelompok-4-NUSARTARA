@@ -1,0 +1,60 @@
+/* ==========================================================================
+   variables.css — Design tokens Catering Bu Sar
+   Dipakai SERAGAM oleh halaman pelanggan DAN admin (dimuat di layouts/head.blade.php).
+   Palet HEX diselaraskan dengan variabel --cbs-* yang sudah ada di head.blade.php.
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ---- Warna merek (earth-tone Nusantara) ---- */
+  --color-primary:        #A64B2A; /* sienna / terakota — tombol utama, link aktif */
+  --color-primary-dark:   #873B21;
+  --color-primary-soft:   #F1E5D8;
+  --color-secondary:      #66765B; /* hijau thyme — aksen sekunder, badge "tersedia" */
+  --color-secondary-soft: #E6EADF;
+  --color-accent:         #D99A55; /* kunyit — highlight, progres, harga */
+  --color-accent-soft:    #F6E7D1;
+
+  /* ---- Netral ---- */
+  --color-bg:        #F8F5EF; /* krem hangat */
+  --color-surface:   #FFFDFA;
+  --color-surface-2: #F4EFE7;
+  --color-border:    #E9E2D8;
+  --color-text:      #292B27;
+  --color-text-muted:#6B6960;
+  --color-on-primary:#FFFFFF;
+
+  /* ---- Status (cocok dengan Pesanan::STATUS di backend) ---- */
+  --status-menunggu-bg: #FBF0CC; --status-menunggu-fg: #7A5B00;
+  --status-diproses-bg: #DCE9F7; --status-diproses-fg: #1F4E85;
+  --status-siap-bg:     #FBE3CC; --status-siap-fg:     #8A4410;
+  --status-selesai-bg:  #DDEBD3; --status-selesai-fg:  #2F5D1B;
+  --status-batal-bg:    #F6D9D5; --status-batal-fg:    #8B2A1F;
+  --color-danger:       #B3372B;
+  --color-success:      #3E7A2A;
+
+  /* ---- Tipografi ---- */
+  --font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body:    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: .8125rem;  --fs-sm: .9375rem; --fs-md: 1rem;
+  --fs-lg: 1.25rem;   --fs-xl: 1.75rem;  --fs-2xl: clamp(2rem, 4.5vw, 3.25rem);
+  --lh-tight: 1.2;    --lh-body: 1.6;
+
+  /* ---- Spacing (skala 4px) ---- */
+  --space-1: .25rem; --space-2: .5rem;  --space-3: .75rem; --space-4: 1rem;
+  --space-5: 1.5rem; --space-6: 2rem;   --space-7: 3rem;   --space-8: 5rem;
+
+  /* ---- Radius & bayangan ---- */
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 22px; --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(43, 29, 20, .08);
+  --shadow-md: 0 8px 24px rgba(43, 29, 20, .10);
+  --shadow-lg: 0 18px 48px rgba(43, 29, 20, .16);
+
+  /* ---- Layout & motion ---- */
+  --container: 1180px;
+  --header-h: 68px;
+  --summary-w: 340px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --dur-fast: 150ms; --dur: 280ms; --dur-slow: 600ms;
+  --z-header: 50; --z-sheet: 60; --z-modal: 80; --z-toast: 90;
+}

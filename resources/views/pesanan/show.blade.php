@@ -10,3 +10,7 @@
         </form>
     @endif
 </x-page>
+
+@if (session('success'))
+    <script>try { localStorage.removeItem('cbs.cart.v1'); } catch (e) {}</script>
+@endif

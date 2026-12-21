@@ -2,15 +2,17 @@
     @php
         $qtyAwal = [];
         $harga = [];
+        $stok = [];
         foreach ($menu as $m) {
             $default = $m->id === $pilihan ? min($minPorsi, $m->stok_porsi) : 0;
             $qtyAwal[$m->id] = (int) old('items.' . $m->id, $default);
             $harga[$m->id] = (int) $m->harga;
+            $stok[$m->id] = (int) $m->stok_porsi;
         }
     @endphp
 
     <div class="rounded-md border border-[#E9D8C4] bg-[#F8F1E7] p-4 text-sm text-[#873B21]">
-        Minimal pemesanan <strong>{{ $minPorsi }} porsi</strong> (total semua menu).
+        Minimal pemesanan <strong>{{ $minPorsi }} porsi</strong> (total semua menu), dan pesanan dibuat paling lambat <strong>H-{{ config('catering.min_hari_kirim') }}</strong> sebelum acara.
     </div>
 
     @if ($menu->isEmpty())
@@ -21,6 +23,17 @@
                   qty: @js($qtyAwal),
                   harga: @js($harga),
                   min: {{ $minPorsi }},
+                  stok: @js($stok),
+                  init() {
+                      // Isi dari keranjang yang dipilih di halaman katalog (localStorage), hanya jika form masih kosong
+                      if (this.porsi > 0) return;
+                      try {
+                          const cart = JSON.parse(localStorage.getItem('cbs.cart.v1') || '{}');
+                          for (const id in cart) {
+                              if (id in this.qty) this.qty[id] = Math.min(parseInt(cart[id]) || 0, this.stok[id]);
+                          }
+                      } catch (e) { /* abaikan data rusak */ }
+                  },
                   get porsi() { return Object.values(this.qty).reduce((a, b) => a + (parseInt(b) || 0), 0); },
                   get total() { return Object.keys(this.qty).reduce((a, id) => a + (parseInt(this.qty[id]) || 0) * this.harga[id], 0); },
                   rupiah(n) { return 'Rp ' + n.toLocaleString('id-ID'); }

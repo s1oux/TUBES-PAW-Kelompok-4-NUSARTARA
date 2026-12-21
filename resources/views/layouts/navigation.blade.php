@@ -5,7 +5,7 @@ else{$links[]=['Katalog Menu','♨',route('home'),request()->routeIs('home')];if
 @endphp
 @if($isBackoffice)
 <aside class="cbs-sidebar" x-data="{open:false}">
-    <a href="{{ route('dashboard') }}" class="mb-8 flex items-center gap-3 px-2"><span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A64B2A] text-xl">🍲</span><span><strong class="block text-base text-white">Catering Bu Sar</strong><small class="text-[11px] tracking-wide text-stone-400">MANAGEMENT SYSTEM</small></span></a>
+    <a href="{{ route('dashboard') }}" class="mb-8 flex items-center gap-3 px-2"><img src="{{ asset('images/logo-nusartara.png') }}" alt="Logo NUSARTARA" class="h-11 w-11 rounded-2xl object-cover"><span><strong class="block text-base text-white">NUSARTARA</strong><small class="text-[11px] tracking-wide text-stone-400">MANAGEMENT SYSTEM</small></span></a>
     <button type="button" class="cbs-mobile-nav mb-3 rounded-lg bg-white/10 px-3 py-2 text-sm text-white" @click="open=!open">Menu navigasi <span class="float-right">☰</span></button>
     <div class="cbs-sidebar-menu space-y-1" :class="{'!block':open}"><p class="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[.18em] text-stone-500">Menu utama</p>
     @foreach($links as [$label,$icon,$url,$active])<a href="{{ $url }}" class="cbs-sidebar-link {{ $active?'active':'' }}"><span class="w-5 text-center">{{ $icon }}</span>{{ $label }}</a>@endforeach
@@ -16,7 +16,7 @@ else{$links[]=['Katalog Menu','♨',route('home'),request()->routeIs('home')];if
 </aside>
 @else
 <nav class="cbs-topbar sticky top-0 z-30" x-data="{open:false}"><div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-<a href="{{ route('home') }}" class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A64B2A] text-lg text-white">🍲</span><span><strong class="block text-sm">Catering Bu Sar</strong><small class="block text-[10px] tracking-wider text-gray-500">HIDANGAN UNTUK SETIAP MOMEN</small></span></a>
+<a href="{{ route('home') }}" class="flex items-center gap-3"><img src="{{ asset('images/logo-nusartara.png') }}" alt="Logo NUSARTARA" class="h-10 w-10 rounded-xl object-cover"><span><strong class="block text-sm">NUSARTARA</strong><small class="block text-[10px] tracking-wider text-gray-500">HIDANGAN UNTUK SETIAP MOMEN</small></span></a>
 <button class="rounded-lg border border-gray-200 px-3 py-2 text-sm md:hidden" @click="open=!open" aria-label="Buka menu">☰</button>
 <div class="hidden items-center gap-2 md:flex">@foreach($links as [$label,$icon,$url,$active])<a href="{{ $url }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ $active?'bg-[#F1E5D8] text-[#A64B2A]':'text-gray-600 hover:bg-[#F4EFE7]' }}">{{ $label }}</a>@endforeach
 @auth<div class="ml-2 flex items-center gap-3 border-l border-gray-200 pl-4"><div class="text-right"><p class="text-xs font-semibold">{{ $user->name }}</p><p class="text-[11px] text-gray-500">{{ $user->role_label }}</p></div><a href="{{ route('profile.edit') }}" class="text-sm text-[#A64B2A]">Profil</a><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="rounded-lg bg-[#292B27] px-3 py-2 text-xs font-semibold text-white">Keluar</button></form></div>

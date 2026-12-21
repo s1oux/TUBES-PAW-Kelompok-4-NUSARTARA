@@ -37,7 +37,7 @@ class PesananController extends Controller
             'menu' => Menu::with('kategori')->bisaDipesan()->orderBy('kategori_menu_id')->orderBy('nama')->get(),
             'pilihan' => (int) $request->query('menu'),
             'minPorsi' => (int) config('catering.min_porsi'),
-            'tanggalMin' => today(),
+            'tanggalMin' => today()->addDays((int) config('catering.min_hari_kirim')),
             'pelanggan' => $pelanggan,
         ]);
     }
@@ -46,16 +46,17 @@ class PesananController extends Controller
     {
         $pelanggan = $this->pelangganSaya($request);
         $minPorsi = (int) config('catering.min_porsi');
+        $minHari = (int) config('catering.min_hari_kirim');
 
         $data = $request->validate([
-            'tanggal_acara' => ['required', 'date', 'after_or_equal:today'],
+            'tanggal_acara' => ['required', 'date', 'after_or_equal:' . today()->addDays($minHari)->toDateString()],
             'jam_acara' => ['required', 'date_format:H:i'],
             'alamat_antar' => ['required', 'string', 'max:500'],
             'catatan' => ['nullable', 'string', 'max:500'],
             'items' => ['required', 'array'],
             'items.*' => ['nullable', 'integer', 'min:0', 'max:10000'],
         ], [
-            'tanggal_acara.after_or_equal' => 'Tanggal acara tidak boleh sebelum hari ini.',
+            'tanggal_acara.after_or_equal' => "Pesanan minimal dibuat H-{$minHari}. Tanggal acara paling cepat " . today()->addDays($minHari)->translatedFormat('d F Y') . '.',
         ]);
 
         // [menu_id => qty], hanya yang qty > 0
