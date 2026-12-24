@@ -28,7 +28,7 @@ class UserSeeder extends Seeder
         ]);
 
         $pelanggan = User::forceCreate([
-            'name' => 'Budi Santoso',
+            'name' => 'Raina Yasmines',
             'email' => 'pelanggan@catering.test',
             'password' => 'rajakonsumen789',
             'role' => User::ROLE_PELANGGAN,

@@ -9,8 +9,14 @@ const root = document.getElementById('cbsKatalog');
 const $ = (sel, scope = root) => scope.querySelector(sel);
 
 const STORAGE_KEY = 'cbs.cart.v1';
-const GLYPH = { 'nasi-box': '🍱', 'prasmanan': '🍛', 'snack-box': '🥟', 'tumpeng': '🍚' };
-const glyphOf = (slug) => GLYPH[slug] || '🍽️';
+const GLYPH_SVG = {
+  'nasi-box': '<svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="rgba(41,43,39,.45)" stroke-width="1.5"><rect x="3" y="7" width="18" height="12" rx="2"/><path stroke-linecap="round" d="M3 12h18M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  'prasmanan': '<svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="rgba(41,43,39,.45)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 13h16M5 13a7 7 0 0 1 14 0M3 17h18M9 6h6"/></svg>',
+  'snack-box': '<svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="rgba(41,43,39,.45)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 9h14l-1.5 10h-11L5 9ZM9 9V6a3 3 0 0 1 6 0v3"/></svg>',
+  'tumpeng': '<svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="rgba(41,43,39,.45)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4 5 18h14L12 4ZM3 18h18"/></svg>',
+};
+const DEFAULT_GLYPH_SVG = '<svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="rgba(41,43,39,.45)" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16M5 11a7 7 0 0 1 14 0M3 15h18M6 19h12"/></svg>';
+const glyphOf = (slug) => GLYPH_SVG[slug] || DEFAULT_GLYPH_SVG;
 
 /* ---------- State ---------- */
 let MENU = [];
@@ -39,7 +45,7 @@ function saveCart() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items)); } catch { /* mode privat: abaikan */ }
 }
 
-/* ---------- Logika bisnis (murni) ---------- */
+/* ---------- Logika bisnis ---------- */
 function clampQty(raw, stok) {
   const n = Number.parseInt(raw, 10);
   if (Number.isNaN(n) || n < 0) return 0;
@@ -120,7 +126,7 @@ function renderSummary() {
   $('#totalPorsi').textContent = porsi;
   $('#totalHarga').textContent = rupiah(harga);
   $('#paxText').textContent = `${porsi} / ${MIN_PORSI} porsi`;
-  $('#paxHint').textContent = v.ok ? 'Minimal terpenuhi ✓' : `Minimal ${MIN_PORSI} porsi`;
+  $('#paxHint').textContent = v.ok ? 'Minimal terpenuhi' : `Minimal ${MIN_PORSI} porsi`;
 
   const bar = $('#paxBar');
   bar.style.transform = `scaleX(${Math.min(porsi / MIN_PORSI, 1)})`;   // hanya transform
@@ -227,7 +233,7 @@ let bound = false;
 async function init() {
   $('#errorState').hidden = true;
   $('#menuGrid').setAttribute('aria-busy', 'true');
-  $('#menuGrid').innerHTML = '<p class="muted grid__status">Memuat menu…</p>';
+  $('#menuGrid').innerHTML = '<p class="muted grid__status">Memuat menu...</p>';
   try {
     await loadData();
   } catch (err) {

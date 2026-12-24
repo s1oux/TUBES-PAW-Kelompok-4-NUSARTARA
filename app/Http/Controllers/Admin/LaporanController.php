@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use App\Models\PesananDetail;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class LaporanController extends Controller
@@ -76,6 +77,38 @@ class LaporanController extends Controller
 
             fclose($out);
         }, $namaFile, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function exportPdf(Request $request)
+    {
+        [$base, $filter] = $this->basis($request);
+
+        $idPesanan = (clone $base)->select('id');
+
+        $ringkasan = [
+            'jumlah_pesanan' => (clone $base)->count(),
+            'total_porsi' => (int) PesananDetail::whereIn('pesanan_id', $idPesanan)->sum('qty'),
+            'omzet' => (clone $base)->sum('total'),
+            'lunas' => (clone $base)->where('status_bayar', 'lunas')->sum('total'),
+        ];
+
+        $rekapMenu = PesananDetail::whereIn('pesanan_id', $idPesanan)
+            ->selectRaw('nama_menu, SUM(qty) as qty, SUM(subtotal) as omzet')
+            ->groupBy('nama_menu')
+            ->orderByDesc('qty')
+            ->get();
+
+        $pesanan = (clone $base)->with('pelanggan')
+            ->withSum('detail as total_porsi', 'qty')
+            ->orderByDesc('created_at')
+            ->get();
+
+        $pdf = Pdf::loadView('admin.laporan.pdf', compact('ringkasan', 'rekapMenu', 'pesanan', 'filter'))
+            ->setPaper('a4', 'landscape');
+
+        $namaFile = 'laporan-penjualan-' . $filter['dari'] . '-sd-' . $filter['sampai'] . '.pdf';
+
+        return $pdf->download($namaFile);
     }
 
     /** Query dasar + nilai filter yang dipakai di tampilan dan export */

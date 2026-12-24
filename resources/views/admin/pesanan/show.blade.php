@@ -58,7 +58,7 @@
                 @endif
             </div>
 
-            <div class="rounded-lg bg-white p-6 shadow-sm">
+            <div class="cbs-card rounded-lg bg-white p-6">
                 <h3 class="font-semibold text-gray-800">Status pembayaran</h3>
                 @if ($pesanan->status === 'dibatalkan')
                     <p class="mt-2 text-sm text-gray-500">Pesanan dibatalkan.</p>
@@ -74,6 +74,29 @@
                     </form>
                 @endif
             </div>
+
+            @if (auth()->user()->isPemilik() && $pesanan->bukti_bayar && $pesanan->status !== 'dibatalkan' && $pesanan->status_verifikasi !== 'terverifikasi')
+                <div class="cbs-card rounded-lg bg-white p-6">
+                    <h3 class="font-semibold text-gray-800">Verifikasi bukti pembayaran</h3>
+                    <p class="mt-1 text-xs text-gray-500">Periksa bukti pembayaran pelanggan sebelum memverifikasi.</p>
+                    <form method="POST" action="{{ route('admin.pesanan.verifikasi', $pesanan) }}" class="mt-3 space-y-3">
+                        @csrf @method('PATCH')
+                        <textarea name="catatan_verifikasi" rows="2" placeholder="Catatan (opsional, mis. alasan penolakan)"
+                                  class="block w-full rounded-md border-gray-300 text-sm shadow-sm">{{ old('catatan_verifikasi', $pesanan->catatan_verifikasi) }}</textarea>
+                        <div class="flex flex-col gap-2">
+                            <button type="submit" name="aksi" value="terima"
+                                    class="w-full rounded-lg bg-[#66765B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#55634B]">
+                                Verifikasi &amp; Terima ({{ $pesanan->jenis_bayar === 'dp' ? 'Set DP' : 'Set Lunas' }})
+                            </button>
+                            <button type="submit" name="aksi" value="tolak"
+                                    onclick="return confirm('Tolak bukti pembayaran ini?')"
+                                    class="w-full rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
+                                Tolak Bukti Pembayaran
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            @endif
         </div>
     </div>
 </x-page>

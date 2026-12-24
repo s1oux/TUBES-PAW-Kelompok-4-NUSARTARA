@@ -1,6 +1,7 @@
 <x-page title="Laporan Penjualan">
     <x-slot name="actions">
-        <x-btn-link :href="route('admin.laporan.export', $filter)">Export CSV</x-btn-link>
+        <x-btn-link :href="route('admin.laporan.export-pdf', $filter)">Export PDF</x-btn-link>
+        <x-btn-link :href="route('admin.laporan.export', $filter)" variant="secondary">Export CSV</x-btn-link>
     </x-slot>
 
     <form method="GET" class="grid items-end gap-3 rounded-lg bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">

@@ -106,4 +106,48 @@ class PesananController extends Controller
 
         return back()->with('success', 'Status pembayaran diperbarui.');
     }
+
+    public function verifikasiBayar(Request $request, Pesanan $pesanan)
+    {
+        $data = $request->validate([
+            'aksi' => ['required', Rule::in(['terima', 'tolak'])],
+            'catatan_verifikasi' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if ($pesanan->status === 'dibatalkan') {
+            return back()->with('error', 'Pesanan yang dibatalkan tidak bisa diverifikasi pembayarannya.');
+        }
+
+        if (! $pesanan->bukti_bayar) {
+            return back()->with('error', 'Pelanggan belum mengupload bukti pembayaran.');
+        }
+
+        if ($pesanan->status_verifikasi === 'terverifikasi') {
+            return back()->with('error', 'Bukti pembayaran sudah diverifikasi dan tidak dapat diubah lagi.');
+        }
+
+        if ($data['aksi'] === 'terima') {
+            $statusBayarBaru = $pesanan->jenis_bayar === 'dp' ? 'dp' : 'lunas';
+
+            $pesanan->update([
+                'status_verifikasi' => 'terverifikasi',
+                'status_bayar' => $statusBayarBaru,
+                'catatan_verifikasi' => $data['catatan_verifikasi'] ?? null,
+                'diverifikasi_oleh' => $request->user()->id,
+                'diverifikasi_pada' => now(),
+            ]);
+
+            return back()->with('success', 'Bukti pembayaran diverifikasi. Status pembayaran otomatis diubah menjadi ' . $pesanan->status_bayar_label . '.');
+        }
+
+        $pesanan->update([
+            'status_verifikasi' => 'ditolak',
+            'status_bayar' => 'belum_bayar',
+            'catatan_verifikasi' => $data['catatan_verifikasi'] ?? 'Bukti pembayaran belum valid. Silakan upload ulang.',
+            'diverifikasi_oleh' => $request->user()->id,
+            'diverifikasi_pada' => now(),
+        ]);
+
+        return back()->with('success', 'Bukti pembayaran ditolak. Pelanggan dapat mengupload ulang bukti pembayaran.');
+    }
 }

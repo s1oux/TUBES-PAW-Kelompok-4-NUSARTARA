@@ -4,7 +4,6 @@ use App\Http\Controllers\Admin\BahanBakuController;
 use App\Http\Controllers\Admin\KategoriMenuController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\MenuController;
-use App\Http\Controllers\Admin\PelangganController;
 use App\Http\Controllers\Admin\PesananController as AdminPesananController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
@@ -48,11 +47,12 @@ Route::middleware(['auth', 'role:pemilik,tim_catering'])->prefix('admin')->name(
 
 // ---------- Khusus Pemilik ----------
 Route::middleware(['auth', 'role:pemilik'])->prefix('admin')->name('admin.')->group(function () {
-    Route::resource('pelanggan', PelangganController::class)->except('show')->parameters(['pelanggan' => 'pelanggan']);
     Route::resource('users', UserController::class)->except('show')->parameters(['users' => 'user']);
 
     Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
+    Route::get('laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export-pdf');
+    Route::patch('pesanan/{pesanan}/verifikasi', [AdminPesananController::class, 'verifikasiBayar'])->name('pesanan.verifikasi');
 });
 
 // ---------- Khusus Pelanggan ----------
@@ -61,5 +61,6 @@ Route::middleware(['auth', 'role:pelanggan'])->prefix('pesanan-saya')->name('pes
     Route::get('/buat', [CustomerPesananController::class, 'create'])->name('create');
     Route::post('/', [CustomerPesananController::class, 'store'])->name('store');
     Route::get('/{pesanan}', [CustomerPesananController::class, 'show'])->name('show');
+    Route::post('/{pesanan}/bukti-bayar', [CustomerPesananController::class, 'uploadBukti'])->name('bukti');
     Route::patch('/{pesanan}/batal', [CustomerPesananController::class, 'batal'])->name('batal');
 });

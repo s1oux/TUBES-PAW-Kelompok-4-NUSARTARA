@@ -1,6 +1,4 @@
-<x-page title="Pesanan Saya" width="max-w-5xl">
-    <x-slot name="actions"><x-btn-link :href="route('pesanan.create')">Buat Pesanan</x-btn-link></x-slot>
-
+<x-page title="Riwayat Pesanan" width="max-w-5xl">
     <form method="GET" class="grid items-end gap-3 rounded-lg bg-white p-4 shadow-sm sm:grid-cols-3">
         <div>
             <label class="block text-xs font-medium text-gray-500">Cari kode pesanan</label>

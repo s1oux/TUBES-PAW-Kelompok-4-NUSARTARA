@@ -18,23 +18,10 @@ class DashboardController extends Controller
         $user = $request->user();
 
         if ($user->isPelanggan()) {
-            return $this->pelanggan($user);
+            return redirect()->route('pesanan.index');
         }
 
         return $this->admin($user);
-    }
-
-    private function pelanggan(User $user)
-    {
-        $pelanggan = $user->pelanggan;
-        $base = Pesanan::where('pelanggan_id', $pelanggan?->id ?? 0);
-
-        return view('dashboard.pelanggan', [
-            'total' => (clone $base)->count(),
-            'aktif' => (clone $base)->whereIn('status', ['menunggu_konfirmasi', 'diproses', 'siap_dikirim'])->count(),
-            'selesai' => (clone $base)->where('status', 'selesai')->count(),
-            'terbaru' => (clone $base)->latest()->limit(5)->get(),
-        ]);
     }
 
     private function admin(User $user)

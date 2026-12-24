@@ -21,11 +21,12 @@ class UserController extends Controller
         $dir = $request->query('dir') === 'desc' ? 'desc' : 'asc';
 
         $users = User::query()
+            ->whereIn('role', array_keys(self::ROLE_STAFF))
             ->when($request->filled('q'), function ($q) use ($request) {
                 $q->where(fn ($w) => $w->where('name', 'like', '%' . $request->q . '%')
                     ->orWhere('email', 'like', '%' . $request->q . '%'));
             })
-            ->when($request->filled('role'), fn ($q) => $q->where('role', $request->role))
+            ->when(array_key_exists((string) $request->role, self::ROLE_STAFF), fn ($q) => $q->where('role', $request->role))
             ->orderBy($sort, $dir)
             ->paginate(10)
             ->withQueryString();
@@ -57,15 +58,19 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        // Peran tidak bisa diubah untuk pelanggan atau untuk akun sendiri
-        $terkunci = $user->isPelanggan() || $user->id === auth()->id();
+        abort_if($user->isPelanggan(), 403, 'Akun pelanggan tidak dapat dikelola oleh pemilik.');
+
+        // Peran tidak bisa diubah untuk akun sendiri
+        $terkunci = $user->id === auth()->id();
 
         return view('admin.users.form', ['user' => $user, 'roleOptions' => self::ROLE_STAFF, 'roleTerkunci' => $terkunci]);
     }
 
     public function update(Request $request, User $user)
     {
-        $terkunci = $user->isPelanggan() || $user->id === auth()->id();
+        abort_if($user->isPelanggan(), 403, 'Akun pelanggan tidak dapat dikelola oleh pemilik.');
+
+        $terkunci = $user->id === auth()->id();
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -90,6 +95,8 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        abort_if($user->isPelanggan(), 403, 'Akun pelanggan tidak dapat dikelola oleh pemilik.');
+
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Anda tidak bisa menghapus akun yang sedang dipakai.');
         }

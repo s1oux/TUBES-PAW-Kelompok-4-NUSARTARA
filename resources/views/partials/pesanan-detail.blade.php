@@ -50,7 +50,68 @@
     </div>
 </div>
 
-<div class="rounded-lg bg-white p-6 shadow-sm">
+<div class="cbs-card rounded-lg bg-white p-6">
+    <h3 class="font-semibold text-gray-800">Informasi pembayaran</h3>
+    <dl class="mt-3 grid gap-4 text-sm sm:grid-cols-2">
+        <div>
+            <dt class="text-gray-500">Jenis pembayaran</dt>
+            <dd class="font-medium">{{ $pesanan->jenis_bayar_label }}</dd>
+        </div>
+        <div>
+            <dt class="text-gray-500">Metode pembayaran</dt>
+            <dd class="font-medium">{{ $pesanan->metode_bayar_label }}</dd>
+        </div>
+        <div>
+            <dt class="text-gray-500">Nominal pembayaran</dt>
+            <dd class="font-medium">
+                @if ($pesanan->nominal_bayar)
+                    @rupiah($pesanan->nominal_bayar)
+                @else
+                    -
+                @endif
+            </dd>
+        </div>
+        <div>
+            <dt class="text-gray-500">Status verifikasi</dt>
+            <dd class="font-medium">
+                @php
+                    $verifClass = match ($pesanan->status_verifikasi) {
+                        'menunggu_verifikasi' => 'bg-yellow-100 text-yellow-800',
+                        'terverifikasi' => 'bg-green-100 text-green-800',
+                        'ditolak' => 'bg-red-100 text-red-800',
+                        default => 'bg-gray-100 text-gray-700',
+                    };
+                @endphp
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $verifClass }}">
+                    {{ $pesanan->status_verifikasi_label }}
+                </span>
+            </dd>
+        </div>
+        @if ($pesanan->catatan_verifikasi)
+            <div class="sm:col-span-2">
+                <dt class="text-gray-500">Catatan verifikasi</dt>
+                <dd class="font-medium text-gray-700">{{ $pesanan->catatan_verifikasi }}</dd>
+            </div>
+        @endif
+        @if ($pesanan->diverifikasi_pada)
+            <div class="sm:col-span-2 text-xs text-gray-400">
+                Diverifikasi {{ $pesanan->diverifikasi_pada->translatedFormat('d F Y, H:i') }}
+                @if ($pesanan->verifikator) oleh {{ $pesanan->verifikator->name }} @endif
+            </div>
+        @endif
+    </dl>
+
+    @if ($pesanan->bukti_bayar_url)
+        <div class="mt-4">
+            <p class="mb-2 text-xs font-medium uppercase text-gray-500">Bukti pembayaran</p>
+            <a href="{{ $pesanan->bukti_bayar_url }}" target="_blank" rel="noopener" class="inline-block overflow-hidden rounded-xl border border-[#E9E2D8]">
+                <img src="{{ $pesanan->bukti_bayar_url }}" alt="Bukti pembayaran {{ $pesanan->kode_pesanan }}" class="max-h-64 w-auto object-contain bg-[#F8F5EF]">
+            </a>
+        </div>
+    @endif
+</div>
+
+<div class="cbs-card rounded-lg bg-white p-6">
     <h3 class="font-semibold text-gray-800">Riwayat status</h3>
     <ol class="mt-3 space-y-2 text-sm">
         @foreach ($pesanan->riwayatStatus as $r)

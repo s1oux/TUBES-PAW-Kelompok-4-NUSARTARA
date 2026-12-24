@@ -10,6 +10,8 @@ use App\Models\PesananDetail;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class PesananController extends Controller
@@ -53,10 +55,19 @@ class PesananController extends Controller
             'jam_acara' => ['required', 'date_format:H:i'],
             'alamat_antar' => ['required', 'string', 'max:500'],
             'catatan' => ['nullable', 'string', 'max:500'],
+            'jenis_bayar' => ['required', Rule::in(array_keys(Pesanan::JENIS_BAYAR))],
+            'metode_bayar' => ['required', Rule::in(array_keys(Pesanan::METODE_BAYAR))],
+            'bukti_bayar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'items' => ['required', 'array'],
             'items.*' => ['nullable', 'integer', 'min:0', 'max:10000'],
         ], [
             'tanggal_acara.after_or_equal' => "Pesanan minimal dibuat H-{$minHari}. Tanggal acara paling cepat " . today()->addDays($minHari)->translatedFormat('d F Y') . '.',
+            'jenis_bayar.required' => 'Pilih jenis pembayaran (DP atau Lunas).',
+            'metode_bayar.required' => 'Pilih metode pembayaran (QRIS atau Transfer Bank).',
+            'bukti_bayar.required' => 'Upload bukti pembayaran terlebih dahulu.',
+            'bukti_bayar.image' => 'Bukti pembayaran harus berupa file gambar.',
+            'bukti_bayar.mimes' => 'Format bukti pembayaran harus JPG, JPEG, PNG, atau WEBP.',
+            'bukti_bayar.max' => 'Ukuran bukti pembayaran maksimal 2 MB.',
         ]);
 
         // [menu_id => qty], hanya yang qty > 0
@@ -69,7 +80,9 @@ class PesananController extends Controller
             ]);
         }
 
-        $pesanan = DB::transaction(function () use ($items, $data, $pelanggan, $request) {
+        $buktiPath = $request->file('bukti_bayar')->store('bukti-bayar', 'public');
+
+        $pesanan = DB::transaction(function () use ($items, $data, $pelanggan, $request, $buktiPath) {
             $menus = Menu::whereIn('id', $items->keys())->lockForUpdate()->get()->keyBy('id');
             $total = 0;
             $baris = [];
@@ -95,6 +108,11 @@ class PesananController extends Controller
                 ];
             }
 
+            $dpPersen = (int) config('catering.dp_persen', 50);
+            $nominalBayar = $data['jenis_bayar'] === 'dp'
+                ? round($total * $dpPersen / 100, 2)
+                : $total;
+
             $pesanan = Pesanan::create([
                 'kode_pesanan' => Pesanan::buatKode(),
                 'pelanggan_id' => $pelanggan->id,
@@ -105,6 +123,11 @@ class PesananController extends Controller
                 'total' => $total,
                 'status' => 'menunggu_konfirmasi',
                 'status_bayar' => 'belum_bayar',
+                'jenis_bayar' => $data['jenis_bayar'],
+                'metode_bayar' => $data['metode_bayar'],
+                'nominal_bayar' => $nominalBayar,
+                'bukti_bayar' => $buktiPath,
+                'status_verifikasi' => 'menunggu_verifikasi',
             ]);
 
             foreach ($baris as $b) {
@@ -138,6 +161,48 @@ class PesananController extends Controller
         $pesanan->load(['detail', 'riwayatStatus', 'pelanggan']);
 
         return view('pesanan.show', compact('pesanan'));
+    }
+
+    public function uploadBukti(Request $request, Pesanan $pesanan)
+    {
+        $this->pastikanMilikSaya($request, $pesanan);
+
+        if ($pesanan->status === 'dibatalkan') {
+            return back()->with('error', 'Pesanan yang dibatalkan tidak bisa mengupload bukti pembayaran.');
+        }
+
+        $data = $request->validate([
+            'jenis_bayar' => ['required', Rule::in(array_keys(Pesanan::JENIS_BAYAR))],
+            'metode_bayar' => ['required', Rule::in(array_keys(Pesanan::METODE_BAYAR))],
+            'bukti_bayar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'bukti_bayar.required' => 'Pilih file bukti pembayaran.',
+            'bukti_bayar.image' => 'Bukti pembayaran harus berupa gambar.',
+            'bukti_bayar.max' => 'Ukuran bukti pembayaran maksimal 2 MB.',
+        ]);
+
+        if ($pesanan->bukti_bayar) {
+            Storage::disk('public')->delete($pesanan->bukti_bayar);
+        }
+
+        $path = $request->file('bukti_bayar')->store('bukti-bayar', 'public');
+        $dpPersen = (int) config('catering.dp_persen', 50);
+        $nominalBayar = $data['jenis_bayar'] === 'dp'
+            ? round((float) $pesanan->total * $dpPersen / 100, 2)
+            : (float) $pesanan->total;
+
+        $pesanan->update([
+            'jenis_bayar' => $data['jenis_bayar'],
+            'metode_bayar' => $data['metode_bayar'],
+            'nominal_bayar' => $nominalBayar,
+            'bukti_bayar' => $path,
+            'status_verifikasi' => 'menunggu_verifikasi',
+            'catatan_verifikasi' => null,
+            'diverifikasi_oleh' => null,
+            'diverifikasi_pada' => null,
+        ]);
+
+        return back()->with('success', 'Bukti pembayaran berhasil diupload dan menunggu verifikasi pemilik.');
     }
 
     public function batal(Request $request, Pesanan $pesanan)

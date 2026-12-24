@@ -12,7 +12,6 @@
                 <option value="">Semua</option>
                 <option value="pemilik" @selected(request('role') === 'pemilik')>Pemilik</option>
                 <option value="tim_catering" @selected(request('role') === 'tim_catering')>Tim Catering</option>
-                <option value="pelanggan" @selected(request('role') === 'pelanggan')>Pelanggan</option>
             </select>
         </div>
         <div class="flex gap-2 lg:col-span-2">

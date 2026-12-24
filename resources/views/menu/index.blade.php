@@ -54,21 +54,30 @@
                     <div class="chips" id="filterKategori" role="group" aria-label="Filter kategori"></div>
                     <label class="search">
                         <span class="visually-hidden">Cari menu</span>
-                        <input type="search" id="searchInput" placeholder="Cari menu, mis. rendang…" autocomplete="off">
+                        <input type="search" id="searchInput" placeholder="Cari menu, mis. rendang..." autocomplete="off">
                     </label>
                 </div>
 
                 <div class="grid" id="menuGrid" aria-busy="true"></div>
 
                 <div class="empty" id="emptyState" hidden>
-                    <p class="empty__glyph" aria-hidden="true">🍽️</p>
+                    <div class="empty__glyph" aria-hidden="true" style="display:flex;justify-content:center;color:var(--color-text-muted);margin-bottom:var(--space-2)">
+                        <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="11" cy="11" r="7" />
+                            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+                        </svg>
+                    </div>
                     <h3>Menu tidak ditemukan</h3>
                     <p class="muted">Coba kata kunci lain atau tampilkan semua kategori.</p>
                     <button class="btn btn--ghost" type="button" id="resetFilter">Reset filter</button>
                 </div>
 
                 <div class="empty" id="errorState" hidden>
-                    <p class="empty__glyph" aria-hidden="true">⚠️</p>
+                    <div class="empty__glyph" aria-hidden="true" style="display:flex;justify-content:center;color:var(--color-danger);margin-bottom:var(--space-2)">
+                        <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        </svg>
+                    </div>
                     <h3>Menu gagal dimuat</h3>
                     <p class="muted">Periksa koneksi Anda, lalu coba lagi.</p>
                     <button class="btn btn--ghost" type="button" id="retryBtn">Coba lagi</button>
@@ -79,7 +88,11 @@
             <aside class="summary" id="summary" aria-labelledby="summaryTitle">
                 <div class="summary__head">
                     <h2 id="summaryTitle">Ringkasan Pesanan</h2>
-                    <button class="icon-btn summary__close" type="button" id="summaryClose" aria-label="Tutup ringkasan">✕</button>
+                    <button class="icon-btn summary__close" type="button" id="summaryClose" aria-label="Tutup ringkasan">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin:auto">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
                 </div>
 
                 <div class="progress" aria-live="polite">
