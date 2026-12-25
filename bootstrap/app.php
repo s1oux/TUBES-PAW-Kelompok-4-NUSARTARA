@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
 
+        $middleware->trustProxies(at: '*');
+
         // Pengguna yang sudah login dan membuka halaman masuk/daftar diarahkan ke dashboard
         $middleware->redirectUsersTo('/dashboard');
     })
