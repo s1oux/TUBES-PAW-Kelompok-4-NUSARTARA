@@ -1,8 +1,16 @@
 <?php
 
 return [
-    // Minimal total porsi dalam satu pesanan
+    // Minimal total porsi default (fallback jika slug kategori belum terdaftar)
     'min_porsi' => 20,
+
+    // Minimal pesanan per kategori (kunci = slug nama kategori)
+    'min_porsi_per_kategori' => [
+        'nasi-box' => 20,
+        'snack-box' => 20,
+        'prasmanan' => 50,
+        'tumpeng' => 1,
+    ],
 
     // Pesanan minimal dibuat H-2 sebelum tanggal acara
     'min_hari_kirim' => 2,

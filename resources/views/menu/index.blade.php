@@ -26,7 +26,7 @@
                 </div>
                 <ul class="hero__facts reveal" aria-label="Keunggulan layanan">
                     <li><strong>Bahan Segar</strong><span>Belanja pasar tiap pagi</span></li>
-                    <li><strong>Min. {{ $minPorsi }} Porsi</strong><span>Cocok untuk acara kecil sampai besar</span></li>
+                    <li><strong>Min. Fleksibel</strong><span>Tumpeng 1 paket · Box 20 · Prasmanan 50</span></li>
                     <li><strong>Antar Terjadwal</strong><span>Pesan minimal H-{{ $minHari }}</span></li>
                 </ul>
             </div>
@@ -93,8 +93,8 @@
 
                 <div class="progress" aria-live="polite">
                     <div class="progress__label">
-                        <span id="paxText">0 / {{ $minPorsi }} porsi</span>
-                        <span id="paxHint" class="muted">Minimal {{ $minPorsi }} porsi</span>
+                        <span id="paxText">0 item dipilih</span>
+                        <span id="paxHint" class="muted">Pilih kategori di katalog</span>
                     </div>
                     <div class="progress__track"><div class="progress__bar" id="paxBar"></div></div>
                 </div>

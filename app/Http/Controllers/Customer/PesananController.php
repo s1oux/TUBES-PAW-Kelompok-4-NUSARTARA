@@ -12,6 +12,7 @@ use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -40,6 +41,7 @@ class PesananController extends Controller
             'menu' => Menu::with('kategori')->bisaDipesan()->orderBy('kategori_menu_id')->orderBy('nama')->get(),
             'pilihan' => (int) $request->query('menu'),
             'minPorsi' => (int) config('catering.min_porsi'),
+            'minPerKategori' => config('catering.min_porsi_per_kategori', []),
             'tanggalMin' => today()->addDays((int) config('catering.min_hari_kirim')),
             'pelanggan' => $pelanggan,
         ]);
@@ -48,7 +50,8 @@ class PesananController extends Controller
     public function store(Request $request, WhatsAppService $whatsapp)
     {
         $pelanggan = $this->pelangganSaya($request);
-        $minPorsi = (int) config('catering.min_porsi');
+        $minDefault = (int) config('catering.min_porsi', 20);
+        $minPerKategori = config('catering.min_porsi_per_kategori', []);
         $minHari = (int) config('catering.min_hari_kirim');
 
         $data = $request->validate([
@@ -73,12 +76,38 @@ class PesananController extends Controller
 
         // [menu_id => qty], hanya yang qty > 0
         $items = collect($data['items'])->map(fn ($q) => (int) $q)->filter(fn ($q) => $q > 0);
-        $totalPorsi = $items->sum();
 
-        if ($totalPorsi < $minPorsi) {
+        if ($items->isEmpty()) {
             throw ValidationException::withMessages([
-                'items' => "Minimal pemesanan adalah {$minPorsi} porsi. Saat ini baru {$totalPorsi} porsi.",
+                'items' => 'Pilih minimal 1 menu terlebih dahulu.',
             ]);
+        }
+
+        // Validasi minimal pesanan per kategori
+        $menuDipilih = Menu::with('kategori')->whereIn('id', $items->keys())->get()->keyBy('id');
+        $qtyPerKategori = [];
+        $namaKategori = [];
+
+        foreach ($items as $menuId => $qty) {
+            $menu = $menuDipilih->get($menuId);
+            if (! $menu) {
+                continue;
+            }
+            $slug = Str::slug($menu->kategori->nama);
+            $qtyPerKategori[$slug] = ($qtyPerKategori[$slug] ?? 0) + $qty;
+            $namaKategori[$slug] = $menu->kategori->nama;
+        }
+
+        foreach ($qtyPerKategori as $slug => $totalKategori) {
+            $minKategori = (int) ($minPerKategori[$slug] ?? $minDefault);
+            if ($totalKategori < $minKategori) {
+                $satuan = $slug === 'tumpeng' ? 'paket' : 'porsi';
+                $label = $namaKategori[$slug] ?? $slug;
+
+                throw ValidationException::withMessages([
+                    'items' => "Minimal pemesanan kategori {$label} adalah {$minKategori} {$satuan}. Saat ini baru {$totalKategori} {$satuan}.",
+                ]);
+            }
         }
 
         $buktiPath = $request->file('bukti_bayar')->store('bukti-bayar', 'public');

@@ -5,7 +5,9 @@
         $harga = [];
         $stok = [];
         foreach ($menu as $m) {
-            $default = $m->id === $pilihan ? min($minPorsi, $m->stok_porsi) : 0;
+            $slug = \Illuminate\Support\Str::slug($m->kategori->nama);
+            $minKat = (int) ($minPerKategori[$slug] ?? $minPorsi);
+            $default = $m->id === $pilihan ? min($minKat, $m->stok_porsi) : 0;
             $qtyVal = (int) old('items.' . $m->id, $default);
             $qtyAwal[$m->id] = $qtyVal;
             $harga[$m->id] = (int) $m->harga;
@@ -14,6 +16,8 @@
                 'id' => $m->id,
                 'nama' => $m->nama,
                 'kategori' => $m->kategori->nama,
+                'slug' => $slug,
+                'satuan' => $slug === 'tumpeng' ? 'paket' : 'porsi',
                 'harga' => (int) $m->harga,
                 'stok' => (int) $m->stok_porsi,
             ];
@@ -24,7 +28,7 @@
     @endphp
 
     <div class="rounded-md border border-[#E9D8C4] bg-[#F8F1E7] p-4 text-sm text-[#873B21]">
-        Minimal pemesanan <strong>{{ $minPorsi }} porsi</strong> (total semua menu), dan pesanan dibuat paling lambat <strong>H-{{ config('catering.min_hari_kirim') }}</strong> sebelum acara.
+        Minimal pesanan: <strong>Nasi Box &amp; Snack Box 20 porsi</strong>, <strong>Prasmanan 50 porsi</strong>, <strong>Tumpeng 1 paket</strong>. Pesanan dibuat paling lambat <strong>H-{{ config('catering.min_hari_kirim') }}</strong> sebelum acara.
     </div>
 
     @if ($menu->isEmpty())
@@ -37,7 +41,8 @@
                   harga: @js($harga),
                   stok: @js($stok),
                   selectedIds: @js($selectedAwal),
-                  min: {{ $minPorsi }},
+                  minDefault: {{ $minPorsi }},
+                  minPerKategori: @js($minPerKategori),
                   dpPersen: {{ $dpPersen }},
                   jenisBayar: @js(old('jenis_bayar', 'dp')),
                   metodeBayar: @js(old('metode_bayar', 'transfer_bank')),
@@ -59,6 +64,17 @@
                   },
                   get porsi() {
                       return this.selectedIds.reduce((sum, id) => sum + (parseInt(this.qty[id]) || 0), 0);
+                  },
+                  get kurangKategori() {
+                      const grup = {};
+                      for (const id of this.selectedIds) {
+                          const q = parseInt(this.qty[id]) || 0;
+                          if (q <= 0) continue;
+                          const m = this.menus[id];
+                          if (!grup[m.slug]) grup[m.slug] = { nama: m.kategori, satuan: m.satuan, qty: 0, min: this.minPerKategori[m.slug] ?? this.minDefault };
+                          grup[m.slug].qty += q;
+                      }
+                      return Object.values(grup).filter(g => g.qty < g.min).map(g => `${g.nama} kurang ${g.min - g.qty} ${g.satuan} (min. ${g.min})`);
                   },
                   get total() {
                       return this.selectedIds.reduce((sum, id) => sum + (parseInt(this.qty[id]) || 0) * this.harga[id], 0);
@@ -125,8 +141,8 @@
 
                         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8F3EA] p-4 text-sm">
                             <div>
-                                Total porsi: <strong x-text="porsi"></strong>
-                                <span x-show="porsi < min" class="ms-2 text-red-600">(kurang <span x-text="min - porsi"></span> porsi dari minimum)</span>
+                                Total item: <strong x-text="porsi"></strong>
+                                <span x-show="kurangKategori.length > 0" class="ms-2 text-red-600" x-text="'(' + kurangKategori.join(', ') + ')'"></span>
                             </div>
                             <div>Total harga: <strong class="text-base text-[#A64B2A]" x-text="rupiah(total)"></strong></div>
                         </div>

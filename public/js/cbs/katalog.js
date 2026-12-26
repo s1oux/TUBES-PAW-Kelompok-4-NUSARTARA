@@ -1,7 +1,7 @@
 /* ==========================================================================
    katalog.js — Katalog Menu & Kalkulator Pax (Vanilla JS, tanpa library)
-   Data   : GET /api/menu  (PublicMenuController@api)  -> kategori, menu, min_porsi
-   Aturan : min porsi total = config/catering.php; qty <= stok_porsi (cek ulang di server)
+   Data   : GET /api/menu  (PublicMenuController@api)  -> kategori, menu, min_porsi_per_kategori
+   Aturan : minimal pesanan per kategori = config/catering.php (cek ulang di server)
    Keranjang disimpan di localStorage 'cbs.cart.v1' lalu dibaca halaman
    "Buat Pesanan" (resources/views/pesanan/create.blade.php).
    ========================================================================== */
@@ -22,6 +22,7 @@ const glyphOf = (slug) => GLYPH_SVG[slug] || DEFAULT_GLYPH_SVG;
 let MENU = [];
 let KATEGORI = [];
 let MIN_PORSI = 20;
+let MIN_PER_KATEGORI = {};
 const state = { kategori: 'semua', keyword: '', items: {} };
 
 /* ---------- Util ---------- */
@@ -29,6 +30,9 @@ const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byId = (id) => MENU.find((m) => m.id === Number(id));
 const debounce = (fn, ms = 200) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const katInfo = (slug) => KATEGORI.find((k) => k.id === slug);
+const minOf = (slug) => Number(MIN_PER_KATEGORI[slug] ?? MIN_PORSI);
+const satuanOf = (slug) => katInfo(slug)?.satuan || (slug === 'tumpeng' ? 'paket' : 'porsi');
 
 function loadCart() {
   try {
@@ -53,16 +57,50 @@ function clampQty(raw, stok) {
 }
 function hitungTotal(items) {
   let porsi = 0, harga = 0;
+  const perKategori = {};
   for (const [id, qty] of Object.entries(items)) {
-    const m = byId(id); if (!m) continue;
-    porsi += qty; harga += m.harga * qty;
+    const m = byId(id); if (!m || qty <= 0) continue;
+    porsi += qty;
+    harga += m.harga * qty;
+    perKategori[m.kategori] = (perKategori[m.kategori] || 0) + qty;
   }
-  return { porsi, harga };
+  return { porsi, harga, perKategori };
 }
-function validasiMinimal(porsi) {
-  if (porsi === 0) return { ok: false, pesan: '' };
-  if (porsi < MIN_PORSI) return { ok: false, pesan: `Minimal pemesanan ${MIN_PORSI} porsi. Tambah ${MIN_PORSI - porsi} porsi lagi.` };
-  return { ok: true, pesan: '' };
+function validasiMinimal(items) {
+  const { porsi, perKategori } = hitungTotal(items);
+  if (porsi === 0) return { ok: false, pesan: '', progress: 0, text: '0 item dipilih', hint: 'Pilih kategori di katalog' };
+
+  const kurang = [];
+  for (const [slug, qty] of Object.entries(perKategori)) {
+    const min = minOf(slug);
+    if (qty < min) {
+      const nama = katInfo(slug)?.nama || slug;
+      const satuan = satuanOf(slug);
+      kurang.push({ slug, nama, qty, min, satuan, sisa: min - qty });
+    }
+  }
+
+  if (kurang.length > 0) {
+    const k = kurang[0];
+    const pesan = kurang
+      .map((x) => `Minimal ${x.nama} ${x.min} ${x.satuan}. Tambah ${x.sisa} ${x.satuan} lagi.`)
+      .join(' ');
+    return {
+      ok: false,
+      pesan,
+      progress: Math.min(k.qty / k.min, 1),
+      text: `${k.qty} / ${k.min} ${k.satuan} (${k.nama})`,
+      hint: `Minimal ${k.min} ${k.satuan}`,
+    };
+  }
+
+  return {
+    ok: true,
+    pesan: '',
+    progress: 1,
+    text: `${porsi} item dipilih`,
+    hint: 'Minimal terpenuhi',
+  };
 }
 
 /* ---------- Render ---------- */
@@ -80,7 +118,7 @@ function filtered() {
 }
 
 function cardHTML(m) {
-  const kat = KATEGORI.find((k) => k.id === m.kategori);
+  const kat = katInfo(m.kategori);
   const qty = state.items[m.id] || 0;
   const habis = !m.tersedia || m.stok === 0;
   const low = m.stok > 0 && m.stok <= 30;
@@ -113,7 +151,7 @@ function renderGrid() {
 
 function renderSummary() {
   const { porsi, harga } = hitungTotal(state.items);
-  const v = validasiMinimal(porsi);
+  const v = validasiMinimal(state.items);
   const entries = Object.entries(state.items).filter(([, q]) => q > 0);
   const canOrder = root.dataset.canOrder === '1';
 
@@ -125,11 +163,11 @@ function renderSummary() {
 
   $('#totalPorsi').textContent = porsi;
   $('#totalHarga').textContent = rupiah(harga);
-  $('#paxText').textContent = `${porsi} / ${MIN_PORSI} porsi`;
-  $('#paxHint').textContent = v.ok ? 'Minimal terpenuhi' : `Minimal ${MIN_PORSI} porsi`;
+  $('#paxText').textContent = v.text;
+  $('#paxHint').textContent = v.hint;
 
   const bar = $('#paxBar');
-  bar.style.transform = `scaleX(${Math.min(porsi / MIN_PORSI, 1)})`;   // hanya transform
+  bar.style.transform = `scaleX(${v.progress})`;   // hanya transform
   bar.classList.toggle('is-met', v.ok);
 
   const err = $('#orderError');
@@ -187,7 +225,7 @@ function bindEvents() {
   });
 
   $('#checkoutBtn').addEventListener('click', () => {
-    const v = validasiMinimal(hitungTotal(state.items).porsi);
+    const v = validasiMinimal(state.items);
     if (!v.ok) { toast(v.pesan || 'Pilih menu terlebih dahulu'); return; }
     window.location.href = root.dataset.checkoutUrl;   // guest otomatis diarahkan ke login oleh middleware auth
   });
@@ -226,7 +264,10 @@ async function loadData() {
   const res = await fetch(root.dataset.api, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const data = await res.json();
-  MENU = data.menu; KATEGORI = data.kategori; MIN_PORSI = data.min_porsi;
+  MENU = data.menu;
+  KATEGORI = data.kategori;
+  MIN_PORSI = data.min_porsi;
+  MIN_PER_KATEGORI = data.min_porsi_per_kategori || {};
 }
 
 let bound = false;

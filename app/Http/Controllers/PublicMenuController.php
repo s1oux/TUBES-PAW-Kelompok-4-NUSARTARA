@@ -17,22 +17,31 @@ class PublicMenuController extends Controller
 
     /**
      * REST API (GET /api/menu): kategori + menu yang tersedia, dipakai katalog & kalkulator pax.
-     * Aturan bisnis (min porsi, H-n) ikut dikirim agar frontend tidak menulis angka sendiri.
+     * Aturan bisnis (min porsi per kategori, H-n) ikut dikirim agar frontend tidak menulis angka sendiri.
      */
     public function api(): JsonResponse
     {
-        $kategori = KategoriMenu::orderBy('id')->get()->map(fn (KategoriMenu $k) => [
-            'id' => Str::slug($k->nama),
-            'nama' => $k->nama,
-            'deskripsi' => $k->deskripsi,
-        ])->values();
+        $minDefault = (int) config('catering.min_porsi', 20);
+        $minPerKategori = config('catering.min_porsi_per_kategori', []);
+
+        $kategori = KategoriMenu::orderBy('id')->get()->map(function (KategoriMenu $k) use ($minPerKategori, $minDefault) {
+            $slug = Str::slug($k->nama);
+
+            return [
+                'id' => $slug,
+                'nama' => $k->nama,
+                'deskripsi' => $k->deskripsi,
+                'satuan' => $slug === 'tumpeng' ? 'paket' : 'porsi',
+                'min_order' => (int) ($minPerKategori[$slug] ?? $minDefault),
+            ];
+        })->values();
 
         $menu = Menu::with('kategori')
             ->where('tersedia', true)
             ->orderBy('kategori_menu_id')
             ->orderBy('nama')
             ->get()
-            ->map(function (Menu $m) {
+            ->map(function (Menu $m) use ($minPerKategori, $minDefault) {
                 $slug = Str::slug($m->kategori->nama);
 
                 return [
@@ -44,13 +53,15 @@ class PublicMenuController extends Controller
                     'stok' => $m->stok_porsi,
                     // Tabel menu belum punya kolom satuan: tumpeng dijual per paket, lainnya per porsi
                     'satuan' => $slug === 'tumpeng' ? 'paket' : 'porsi',
+                    'min_order' => (int) ($minPerKategori[$slug] ?? $minDefault),
                     'foto_url' => $m->foto_url,
                     'tersedia' => $m->tersedia,
                 ];
             })->values();
 
         return response()->json([
-            'min_porsi' => (int) config('catering.min_porsi'),
+            'min_porsi' => $minDefault,
+            'min_porsi_per_kategori' => $minPerKategori,
             'min_hari_kirim' => (int) config('catering.min_hari_kirim'),
             'kategori' => $kategori,
             'menu' => $menu,
