@@ -25,7 +25,7 @@ return [
     'pembayaran' => [
         'bank_nama' => 'Bank BRI',
         'bank_rekening' => '033901133270503',
-        'bank_atas_nama' => 'Catering Bu Sar / NUSARTARA',
+        'bank_atas_nama' => 'SARTINI',
         'qris_nama' => 'NUSARTARA Catering',
     ],
 ];

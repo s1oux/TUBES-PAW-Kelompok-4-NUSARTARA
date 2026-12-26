@@ -100,7 +100,7 @@
 <body>
     <div class="header">
         <p class="brand">NUSARTARA — Laporan Penjualan Catering</p>
-        <p class="subtitle">Catering Bu Sar · Sistem Informasi Pengelolaan Catering</p>
+        <p class="subtitle">NUSARTARA · Sistem Informasi Pengelolaan Catering</p>
         <p class="meta">
             Periode: {{ \Carbon\Carbon::parse($filter['dari'])->translatedFormat('d F Y') }} s/d {{ \Carbon\Carbon::parse($filter['sampai'])->translatedFormat('d F Y') }}
             &nbsp;|&nbsp;

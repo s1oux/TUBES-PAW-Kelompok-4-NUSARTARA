@@ -19,12 +19,12 @@ class MenuSeeder extends Seeder
             ['Nasi Box', 'Nasi Rames Nusartara', 'Nasi Putih, Gurame Goreng Tepung, Tumis Buncis Jagung, Telur Dadar Rawis, Kentang Balado, Sambal, Kerupuk.', 32000, 300, 'images/menu/nasi-rames-nusartara.jpg'],
             ['Prasmanan', 'Paket Prasmanan Standar', 'Nasi, 2 lauk, 1 sayur, kerupuk, buah (per porsi)', 45000, 300, 'images/menu/prasmanan-standar.jpg'],
             ['Prasmanan', 'Paket Prasmanan Premium', 'Nasi, 3 lauk, 2 sayur, sup, kerupuk, buah (per porsi)', 65000, 200, 'images/menu/prasmanan-premium.jpg'],
-            ['Snack Box', 'Snack Box Isi 3', 'Risoles, lemper, kue lapis, air mineral', 15000, 250, 'images/menu/snack-box-a.jpg'],
-            ['Snack Box', 'Snack Box Isi 4', 'Pastel, donat, puding, air mineral', 18000, 250, 'images/menu/snack-box-b.jpg'],
+            ['Snack Box', 'Snack Box Isi 3', 'Pie Buah, Kue Soes, Puding Nusantara dan Air Mineral', 15000, 250, 'images/menu/snack-box-a.jpg'],
+            ['Snack Box', 'Snack Box Isi 4', 'Lontong, Gorengan, Kue Bolu, Pie Buah dan Air Mineral', 18000, 250, 'images/menu/snack-box-b.jpg'],
             ['Tumpeng', 'Tumpeng Mini (10 porsi)', 'Tumpeng nasi kuning lengkap dengan lauk pauk', 350000, 30, 'images/menu/tumpeng-mini.jpg'],
-            ['Tumpeng', 'Nasi Tumpeng Nusartara 20 Orang', 'Tumpeng nasi kuning lengkap dengan lauk paukNasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1200000, 20, 'images/menu/tumpeng-nusartara-20-orang.jpg'],
-            ['Tumpeng', 'Nasi Tumpeng Nusartara 30 Orang', 'Tumpeng nasi kuning lengkap dengan lauk paukNasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1500000, 18, 'images/menu/tumpeng-nusartara-30-orang.jpg'],
-            ['Tumpeng', 'Nasi Tumpeng Nusartara 40 Orang', 'Tumpeng nasi kuning lengkap dengan lauk paukNasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1800000, 25, 'images/menu/tumpeng-nusartara-40-orang.jpg'],
+            ['Tumpeng', 'Nasi Tumpeng Nusartara 20 Orang', 'Tumpeng nasi kuning lengkap dengan lauk pauk: Nasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1200000, 20, 'images/menu/tumpeng-nusartara-20-orang.jpg'],
+            ['Tumpeng', 'Nasi Tumpeng Nusartara 30 Orang', 'Tumpeng nasi kuning lengkap dengan lauk pauk: Nasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1500000, 18, 'images/menu/tumpeng-nusartara-30-orang.jpg'],
+            ['Tumpeng', 'Nasi Tumpeng Nusartara 40 Orang', 'Tumpeng nasi kuning lengkap dengan lauk pauk: Nasi Putih, Gurame Sambal Mangga, Sate Ayam, Serundeng Daging, Perkedel Jagung, Mie Goreng, Tumis Daun Pepaya, Sambal.', 1800000, 25, 'images/menu/tumpeng-nusartara-40-orang.jpg'],
         ];
 
         foreach ($data as [$kat, $nama, $deskripsi, $harga, $stok, $foto]) {
