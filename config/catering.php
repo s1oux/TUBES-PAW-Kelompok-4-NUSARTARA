@@ -15,8 +15,8 @@ return [
     // Pesanan minimal dibuat H-2 sebelum tanggal acara
     'min_hari_kirim' => 2,
 
-    // Awalan kode pesanan, contoh: CBS-20261129-0001
-    'prefix_kode' => 'CBS',
+    // Awalan kode pesanan, contoh: NSR-20261227-0001
+    'prefix_kode' => 'NSR',
 
     // Persentase DP dari total pesanan
     'dp_persen' => 50,

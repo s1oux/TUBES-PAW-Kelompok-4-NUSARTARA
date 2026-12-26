@@ -124,10 +124,12 @@ class PesananController extends Controller
                     throw ValidationException::withMessages(['items' => 'Ada menu yang sudah tidak tersedia. Silakan muat ulang halaman.']);
                 }
                 if ($qty > $menu->stok_porsi) {
+                    $satuan = Str::slug($menu->kategori?->nama ?? '') === 'tumpeng' ? 'paket' : 'porsi';
                     throw ValidationException::withMessages([
-                        'items' => "Stok {$menu->nama} tidak mencukupi (sisa {$menu->stok_porsi} porsi).",
+                        'items' => "Stok {$menu->nama} tidak mencukupi (sisa {$menu->stok_porsi} {$satuan}).",
                     ]);
                 }
+
 
                 $subtotal = (float) $menu->harga * $qty;
                 $total += $subtotal;
