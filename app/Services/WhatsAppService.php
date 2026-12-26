@@ -10,8 +10,8 @@ use Throwable;
 class WhatsAppService
 {
     /**
-     * Kirim pesan teks ke nomor WhatsApp menggunakan Fonnte API.
-     * Jika FONNTE_TOKEN belum diisi, pesan hanya dicatat di storage/logs/laravel.log
+     * Kirim notifikasi WhatsApp menggunakan Fonnte API.
+     * Jika FONNTE_TOKEN belum diisi, pesan hanya dicatat di log
      * agar alur pemesanan tetap berjalan normal saat development.
      */
     public function kirim(?string $nomor, string $pesan): bool
@@ -72,121 +72,148 @@ class WhatsAppService
         }
     }
 
-    /** Notifikasi saat pelanggan berhasil membuat pesanan baru */
+    /** Pesan konfirmasi saat pelanggan selesai checkout pesanan baru */
     public function kirimPesananBaru(Pesanan $pesanan): bool
     {
         $pesanan->loadMissing(['pelanggan', 'detail']);
 
-        $pesan = $this->bangunStruk(
+        $pesan = $this->formatPesanNusartara(
             $pesanan,
-            'Terima kasih! Pesanan catering Anda di *NUSARTARA* telah kami terima dan sedang menunggu konfirmasi pembayaran.',
-            'Kami akan segera mengirimkan notifikasi berikutnya setelah pembayaran Anda diverifikasi.'
+            'PESANAN DITERIMA',
+            'Pesanan hidangan Anda sudah masuk ke dapur *NUSARTARA* dan saat ini menunggu verifikasi pembayaran oleh tim kami.',
+            'Kami akan mengabari Anda kembali begitu pembayaran terverifikasi dan hidangan mulai disiapkan.'
         );
 
         return $this->kirim($pesanan->pelanggan?->no_hp, $pesan);
     }
 
-    /** Notifikasi saat pelanggan mengupload ulang bukti pembayaran */
+    /** Pesan saat pelanggan mengunggah ulang bukti pembayaran */
     public function kirimUploadBukti(Pesanan $pesanan): bool
     {
         $pesanan->loadMissing(['pelanggan', 'detail']);
 
-        $pesan = $this->bangunStruk(
+        $pesan = $this->formatPesanNusartara(
             $pesanan,
-            'Bukti pembayaran Anda untuk pesanan *NUSARTARA* telah kami terima dan sedang menunggu verifikasi.',
-            'Terima kasih telah mempercayakan kebutuhan catering Anda kepada kami!'
+            'BUKTI PEMBAYARAN DITERIMA',
+            'Bukti pembayaran terbaru Anda telah kami terima dan sedang dicek oleh pemilik *NUSARTARA*.',
+            'Mohon ditunggu sebentar ya, kami akan segera mengonfirmasi status pembayaran Anda.'
         );
 
         return $this->kirim($pesanan->pelanggan?->no_hp, $pesan);
     }
 
-    /** Notifikasi saat status pesanan berubah (Diproses, Siap Dikirim, Selesai, Dibatalkan) */
+    /** Pesan saat status pesanan bergerak (Diproses, Siap Dikirim, Selesai, Dibatalkan) */
     public function kirimUpdateStatus(Pesanan $pesanan): bool
     {
         $pesanan->loadMissing(['pelanggan', 'detail']);
 
-        $pembuka = match ($pesanan->status) {
-            'diproses' => 'Kabar baik! Pesanan catering Anda di *NUSARTARA* sekarang sedang *DIPROSES* oleh tim dapur kami.',
-            'siap_dikirim' => 'Pesanan catering Anda di *NUSARTARA* sudah *SIAP DIKIRIM*. Mohon pastikan lokasi pengantaran siap menerima pesanan.',
-            'selesai' => 'Pesanan catering Anda di *NUSARTARA* telah *SELESAI*. Semoga hidangan kami berkesan untuk acara Anda!',
-            'dibatalkan' => 'Pesanan catering Anda di *NUSARTARA* telah *DIBATALKAN*.',
-            default => 'Ada pembaruan status untuk pesanan catering Anda di *NUSARTARA*:',
+        [$judul, $pengantar, $penutup] = match ($pesanan->status) {
+            'diproses' => [
+                'SEDANG DIMASAK DI DAPUR',
+                'Kabar hangat dari dapur *NUSARTARA*! Pesanan Anda sedang diracik dan dimasak dengan bahan segar pilihan.',
+                'Kami akan memberi kabar lagi ketika hidangan sudah selesai dikemas dan siap berangkat ke lokasi acara.',
+            ],
+            'siap_dikirim' => [
+                'SIAP DIANTAR KE LOKASI',
+                'Hidangan pesanan Anda sudah tertata rapi dan *siap dikirim* sesuai jadwal acara yang Anda pilih.',
+                'Mohon pastikan lokasi pengantaran dan nomor yang bisa dihubungi sudah siap menerima pesanan.',
+            ],
+            'selesai' => [
+                'PESANAN SELESAI',
+                'Pesanan catering *NUSARTARA* Anda telah selesai. Semoga kehangatan masakan kami berkesan untuk seluruh tamu di acara Anda.',
+                'Sampai jumpa di momen kebersamaan berikutnya!',
+            ],
+            'dibatalkan' => [
+                'PESANAN DIBATALKAN',
+                'Pesanan Anda di *NUSARTARA* telah dibatalkan. Stok menu yang sebelumnya dipesan sudah dikembalikan ke katalog.',
+                'Jika Anda ingin menjadwalkan pesanan baru, silakan kunjungi katalog kami kapan saja.',
+            ],
+            default => [
+                'PEMBARUAN PESANAN',
+                'Ada pembaruan terbaru untuk pesanan catering *NUSARTARA* Anda.',
+                'Terima kasih sudah memilih hidangan rumahan dari NUSARTARA.',
+            ],
         };
 
-        $penutup = $pesanan->status === 'dibatalkan'
-            ? 'Jika ada pertanyaan atau ingin memesan kembali, silakan hubungi tim NUSARTARA.'
-            : 'Terima kasih telah mempercayakan catering Anda kepada kami!';
-
-        return $this->kirim($pesanan->pelanggan?->no_hp, $this->bangunStruk($pesanan, $pembuka, $penutup));
+        return $this->kirim($pesanan->pelanggan?->no_hp, $this->formatPesanNusartara($pesanan, $judul, $pengantar, $penutup));
     }
 
-    /** Notifikasi saat pemilik menerima atau menolak bukti pembayaran */
+    /** Pesan saat pemilik memverifikasi (menerima / menolak) bukti pembayaran */
     public function kirimVerifikasiBayar(Pesanan $pesanan, bool $diterima): bool
     {
         $pesanan->loadMissing(['pelanggan', 'detail']);
 
         if ($diterima) {
-            $pembuka = 'Pembayaran Anda untuk pesanan *NUSARTARA* telah *DIVERIFIKASI*.';
-            $penutup = 'Terima kasih! Tim kami akan segera memproses pesanan Anda sesuai jadwal acara.';
+            $judul = 'PEMBAYARAN TERVERIFIKASI';
+            $pengantar = 'Pembayaran Anda untuk pesanan *NUSARTARA* sudah kami terima dan *terverifikasi*.';
+            $penutup = 'Pesanan Anda aman terjadwal dan akan disiapkan sesuai tanggal acara.';
         } else {
-            $pembuka = 'Mohon maaf, bukti pembayaran Anda untuk pesanan *NUSARTARA* *DITOLAK* dan perlu diupload ulang.';
-            $catatan = $pesanan->catatan_verifikasi ? "\n*Alasan:* {$pesanan->catatan_verifikasi}" : '';
-            $penutup = 'Silakan login ke website NUSARTARA untuk mengupload ulang bukti pembayaran yang valid.' . $catatan;
+            $judul = 'BUKTI PEMBAYARAN PERLU DIULANG';
+            $alasan = $pesanan->catatan_verifikasi ? "\nCatatan tim: {$pesanan->catatan_verifikasi}" : '';
+            $pengantar = 'Mohon maaf, bukti pembayaran Anda belum dapat kami verifikasi saat ini.' . $alasan;
+            $penutup = 'Silakan masuk ke menu *Riwayat Pesanan* di website NUSARTARA untuk mengunggah ulang bukti pembayaran yang jelas dan valid.';
         }
 
-        return $this->kirim($pesanan->pelanggan?->no_hp, $this->bangunStruk($pesanan, $pembuka, $penutup));
+        return $this->kirim($pesanan->pelanggan?->no_hp, $this->formatPesanNusartara($pesanan, $judul, $pengantar, $penutup));
     }
 
-    /** Notifikasi saat admin memperbarui status pembayaran secara manual */
+    /** Pesan saat admin memperbarui status pembayaran secara manual */
     public function kirimUpdateBayar(Pesanan $pesanan): bool
     {
         $pesanan->loadMissing(['pelanggan', 'detail']);
 
-        $pesan = $this->bangunStruk(
+        $pesan = $this->formatPesanNusartara(
             $pesanan,
-            'Status pembayaran pesanan Anda di *NUSARTARA* telah diperbarui.',
-            'Terima kasih telah mempercayakan catering Anda kepada kami!'
+            'STATUS PEMBAYARAN DIPERBARUI',
+            'Informasi pembayaran pada pesanan *NUSARTARA* Anda telah kami perbarui.',
+            'Jika ada pertanyaan mengenai tagihan atau pelunasan, silakan balas pesan ini.'
         );
 
         return $this->kirim($pesanan->pelanggan?->no_hp, $pesan);
     }
 
-    /** Format pesan struk WhatsApp ala referensi Laundry App */
-    private function bangunStruk(Pesanan $pesanan, string $pembuka, string $penutup): string
+    /** Format pesan independen khas NUSARTARA (katering rumahan Nusantara) */
+    private function formatPesanNusartara(Pesanan $pesanan, string $judul, string $pengantar, string $penutup): string
     {
-        $nama = $pesanan->pelanggan?->nama ?? 'Pelanggan';
+        $nama = $pesanan->pelanggan?->nama ?? 'Sahabat NUSARTARA';
         $daftarMenu = $pesanan->detail
-            ->map(fn ($d) => "• {$d->nama_menu} ({$d->qty} porsi)")
+            ->map(fn ($d) => "- {$d->nama_menu} × {$d->qty}")
             ->implode("\n");
 
-        $totalPorsi = (int) $pesanan->detail->sum('qty');
         $totalTagihan = 'Rp' . number_format((float) $pesanan->total, 0, ',', '.');
         $nominalBayar = $pesanan->nominal_bayar
             ? 'Rp' . number_format((float) $pesanan->nominal_bayar, 0, ',', '.')
             : '-';
         $tanggalAcara = $pesanan->tanggal_acara
-            ? $pesanan->tanggal_acara->translatedFormat('d M Y')
+            ? $pesanan->tanggal_acara->translatedFormat('l, d F Y')
             : '-';
-        $catatan = filled($pesanan->catatan) ? $pesanan->catatan : '-';
 
         $baris = [
-            "Halo *{$nama}*,",
+            "*NUSARTARA · {$judul}*",
             '',
-            $pembuka,
+            "Halo {$nama},",
+            $pengantar,
             '',
-            "*Kode Pesanan:* #{$pesanan->kode_pesanan}",
-            "*Menu:*\n{$daftarMenu}",
-            "*Total Porsi:* {$totalPorsi} porsi",
-            "*Total Tagihan:* {$totalTagihan}",
-            "*Pembayaran:* {$pesanan->jenis_bayar_label} ({$pesanan->metode_bayar_label}) - {$nominalBayar}",
-            "*Status Pembayaran:* " . strtoupper($pesanan->status_bayar_label),
-            "*Status Pesanan:* " . strtoupper($pesanan->status_label),
-            "*Jadwal Acara:* {$tanggalAcara}, {$pesanan->jam_label} WIB",
-            "*Alamat Antar:* {$pesanan->alamat_antar}",
-            "*Catatan:* {$catatan}",
+            "No. Pesanan: *#{$pesanan->kode_pesanan}*",
+            "Jadwal Acara: {$tanggalAcara}, pukul {$pesanan->jam_label} WIB",
+            "Lokasi Antar: {$pesanan->alamat_antar}",
             '',
-            $penutup,
+            '*Rincian Hidangan*',
+            $daftarMenu,
+            "Total Pesanan: *{$totalTagihan}*",
+            "Pembayaran: {$pesanan->jenis_bayar_label} via {$pesanan->metode_bayar_label} ({$nominalBayar})",
+            "Status Pembayaran: {$pesanan->status_bayar_label}",
+            "Status Dapur: {$pesanan->status_label}",
         ];
+
+        if (filled($pesanan->catatan)) {
+            $baris[] = "Catatan Acara: {$pesanan->catatan}";
+        }
+
+        $baris[] = '';
+        $baris[] = $penutup;
+        $baris[] = '';
+        $baris[] = '_Salam hangat dari dapur NUSARTARA._';
 
         return implode("\n", $baris);
     }
