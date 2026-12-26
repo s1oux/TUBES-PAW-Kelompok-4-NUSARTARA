@@ -8,7 +8,7 @@
         <x-field name="email" label="Email" type="email" autocomplete="username" required />
         <x-field name="no_hp" label="Nomor HP / WhatsApp" type="tel" placeholder="08xxxxxxxxxx" required />
         <x-textarea-field name="alamat" label="Alamat" rows="2" required />
-        <x-field name="password" label="Kata Sandi" type="password" hint="Minimal 8 karakter." autocomplete="new-password" required />
+        <x-field name="password" label="Kata Sandi" type="password" hint="Minimal 8 karakter, kombinasi huruf dan angka." autocomplete="new-password" required />
         <x-field name="password_confirmation" label="Ulangi Kata Sandi" type="password" autocomplete="new-password" required />
 
         <div class="flex items-center justify-between pt-2">
