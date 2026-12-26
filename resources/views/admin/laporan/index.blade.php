@@ -41,16 +41,16 @@
 
     <div class="rounded-lg bg-white p-5 shadow-sm">
         <h3 class="font-semibold text-gray-800">Rekap per menu</h3>
-        <div class="mt-3 overflow-x-auto">
+        <div class="mt-3 overflow-x-auto rounded-lg border border-[#EFEAE2]">
             <table class="min-w-full text-sm">
                 <thead class="text-left text-xs uppercase text-gray-500">
-                    <tr><th class="py-2 pr-4">Menu</th><th class="py-2 pr-4 text-right">Porsi</th><th class="py-2 text-right">Penjualan</th></tr>
+                    <tr><th class="px-4 py-3">Menu</th><th class="px-4 py-3 text-right">Porsi</th><th class="px-4 py-3 text-right">Penjualan</th></tr>
                 </thead>
                 <tbody class="divide-y">
                     @forelse ($rekapMenu as $r)
-                        <tr><td class="py-2 pr-4">{{ $r->nama_menu }}</td><td class="py-2 pr-4 text-right">{{ $r->qty }}</td><td class="py-2 text-right">@rupiah($r->omzet)</td></tr>
+                        <tr><td class="px-4 py-3">{{ $r->nama_menu }}</td><td class="px-4 py-3 text-right">{{ $r->qty }}</td><td class="px-4 py-3 text-right whitespace-nowrap">@rupiah($r->omzet)</td></tr>
                     @empty
-                        <tr><td colspan="3" class="py-4 text-center text-gray-500">Tidak ada data pada periode ini.</td></tr>
+                        <tr><td colspan="3" class="px-4 py-6 text-center text-gray-500">Tidak ada data pada periode ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>

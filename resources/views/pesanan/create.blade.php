@@ -1,14 +1,24 @@
 <x-page title="Buat Pesanan" width="max-w-4xl">
     @php
+        $menuList = [];
         $qtyAwal = [];
         $harga = [];
         $stok = [];
         foreach ($menu as $m) {
             $default = $m->id === $pilihan ? min($minPorsi, $m->stok_porsi) : 0;
-            $qtyAwal[$m->id] = (int) old('items.' . $m->id, $default);
+            $qtyVal = (int) old('items.' . $m->id, $default);
+            $qtyAwal[$m->id] = $qtyVal;
             $harga[$m->id] = (int) $m->harga;
             $stok[$m->id] = (int) $m->stok_porsi;
+            $menuList[$m->id] = [
+                'id' => $m->id,
+                'nama' => $m->nama,
+                'kategori' => $m->kategori->nama,
+                'harga' => (int) $m->harga,
+                'stok' => (int) $m->stok_porsi,
+            ];
         }
+        $selectedAwal = array_values(array_keys(array_filter($qtyAwal, fn ($q) => $q > 0)));
         $dpPersen = (int) config('catering.dp_persen', 50);
         $infoBayar = config('catering.pembayaran');
     @endphp
@@ -22,24 +32,37 @@
     @else
         <form method="POST" action="{{ route('pesanan.store') }}" enctype="multipart/form-data"
               x-data="{
+                  menus: @js($menuList),
                   qty: @js($qtyAwal),
                   harga: @js($harga),
-                  min: {{ $minPorsi }},
                   stok: @js($stok),
+                  selectedIds: @js($selectedAwal),
+                  min: {{ $minPorsi }},
                   dpPersen: {{ $dpPersen }},
                   jenisBayar: @js(old('jenis_bayar', 'dp')),
                   metodeBayar: @js(old('metode_bayar', 'transfer_bank')),
                   init() {
-                      if (this.porsi > 0) return;
+                      if (this.selectedIds.length > 0) return;
                       try {
                           const cart = JSON.parse(localStorage.getItem('cbs.cart.v1') || '{}');
+                          const ids = [];
                           for (const id in cart) {
-                              if (id in this.qty) this.qty[id] = Math.min(parseInt(cart[id]) || 0, this.stok[id]);
+                              const numericId = parseInt(id);
+                              const q = parseInt(cart[id]) || 0;
+                              if (numericId in this.qty && q > 0) {
+                                  this.qty[numericId] = Math.min(q, this.stok[numericId]);
+                                  ids.push(numericId);
+                              }
                           }
+                          this.selectedIds = ids;
                       } catch (e) {}
                   },
-                  get porsi() { return Object.values(this.qty).reduce((a, b) => a + (parseInt(b) || 0), 0); },
-                  get total() { return Object.keys(this.qty).reduce((a, id) => a + (parseInt(this.qty[id]) || 0) * this.harga[id], 0); },
+                  get porsi() {
+                      return this.selectedIds.reduce((sum, id) => sum + (parseInt(this.qty[id]) || 0), 0);
+                  },
+                  get total() {
+                      return this.selectedIds.reduce((sum, id) => sum + (parseInt(this.qty[id]) || 0) * this.harga[id], 0);
+                  },
                   get nominalBayar() { return this.jenisBayar === 'dp' ? Math.round(this.total * this.dpPersen / 100) : this.total; },
                   rupiah(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
               }"
@@ -47,41 +70,68 @@
             @csrf
 
             <div class="cbs-card rounded-lg bg-white p-6">
-                <h3 class="font-semibold text-gray-800">1. Pilih menu</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-semibold text-gray-800">1. Detail pesanan</h3>
+                        <p class="mt-0.5 text-xs text-gray-500">Hanya menampilkan menu yang dipilih dari katalog. Anda dapat menyesuaikan jumlah porsi di bawah ini.</p>
+                    </div>
+                    <a href="{{ route('home') }}" class="text-xs font-semibold text-[#A64B2A] hover:underline">Ubah menu di katalog</a>
+                </div>
                 <x-input-error :messages="$errors->get('items')" class="mt-2" />
 
-                <div class="mt-3 overflow-x-auto">
-                    <table class="min-w-full text-sm">
-                        <thead class="text-left text-xs uppercase text-gray-500">
-                            <tr><th class="py-2 pr-4">Menu</th><th class="py-2 pr-4">Harga</th><th class="py-2 pr-4">Stok</th><th class="py-2 text-right">Jumlah porsi</th></tr>
-                        </thead>
-                        <tbody class="divide-y">
-                            @foreach ($menu as $m)
-                                <tr>
-                                    <td class="py-2 pr-4">
-                                        <div class="font-medium">{{ $m->nama }}</div>
-                                        <div class="text-xs text-gray-400">{{ $m->kategori->nama }}</div>
-                                    </td>
-                                    <td class="py-2 pr-4 whitespace-nowrap">@rupiah($m->harga)</td>
-                                    <td class="py-2 pr-4">{{ $m->stok_porsi }}</td>
-                                    <td class="py-2 text-right">
-                                        <input type="number" min="0" max="{{ $m->stok_porsi }}" name="items[{{ $m->id }}]"
-                                               x-model.number="qty[{{ $m->id }}]"
-                                               class="w-24 rounded-md border-gray-300 text-right text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md bg-gray-50 p-4 text-sm">
-                    <div>
-                        Total porsi: <strong x-text="porsi"></strong>
-                        <span x-show="porsi < min" class="ms-2 text-red-600">(kurang <span x-text="min - porsi"></span> porsi dari minimum)</span>
+                <template x-if="selectedIds.length === 0">
+                    <div class="mt-4 rounded-xl border border-dashed border-[#D9CBB8] bg-[#FBF8F2] p-6 text-center">
+                        <p class="text-sm font-medium text-gray-700">Belum ada menu yang dipilih.</p>
+                        <p class="mt-1 text-xs text-gray-500">Silakan pilih menu terlebih dahulu melalui halaman Katalog Menu.</p>
+                        <a href="{{ route('home') }}" class="mt-4 inline-flex items-center rounded-lg bg-[#A64B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#873B21]">
+                            Ke Katalog Menu
+                        </a>
                     </div>
-                    <div>Total harga: <strong x-text="rupiah(total)"></strong></div>
-                </div>
+                </template>
+
+                <template x-if="selectedIds.length > 0">
+                    <div>
+                        <div class="mt-4 overflow-x-auto rounded-lg border border-[#EFEAE2]">
+                            <table class="min-w-full text-sm">
+                                <thead class="text-left text-xs uppercase text-gray-500">
+                                    <tr>
+                                        <th class="px-4 py-3">Menu</th>
+                                        <th class="px-4 py-3 text-right">Harga</th>
+                                        <th class="px-4 py-3 text-center">Stok</th>
+                                        <th class="px-4 py-3 text-right">Jumlah Porsi</th>
+                                        <th class="px-4 py-3 text-right">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y">
+                                    <template x-for="id in selectedIds" :key="id">
+                                        <tr>
+                                            <td class="px-4 py-3">
+                                                <div class="font-medium text-gray-900" x-text="menus[id].nama"></div>
+                                                <div class="text-xs text-gray-400" x-text="menus[id].kategori"></div>
+                                            </td>
+                                            <td class="px-4 py-3 text-right whitespace-nowrap text-gray-700" x-text="rupiah(menus[id].harga)"></td>
+                                            <td class="px-4 py-3 text-center text-gray-500" x-text="menus[id].stok"></td>
+                                            <td class="px-4 py-3 text-right">
+                                                <input type="number" min="0" :max="menus[id].stok" :name="`items[${id}]`"
+                                                       x-model.number="qty[id]"
+                                                       class="w-24 rounded-md border-gray-300 text-right text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                            </td>
+                                            <td class="px-4 py-3 text-right font-semibold whitespace-nowrap text-gray-900" x-text="rupiah((parseInt(qty[id]) || 0) * menus[id].harga)"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F8F3EA] p-4 text-sm">
+                            <div>
+                                Total porsi: <strong x-text="porsi"></strong>
+                                <span x-show="porsi < min" class="ms-2 text-red-600">(kurang <span x-text="min - porsi"></span> porsi dari minimum)</span>
+                            </div>
+                            <div>Total harga: <strong class="text-base text-[#A64B2A]" x-text="rupiah(total)"></strong></div>
+                        </div>
+                    </div>
+                </template>
             </div>
 
             <div class="cbs-card space-y-4 rounded-lg bg-white p-6">
@@ -157,11 +207,11 @@
                         <p>No. Rekening: <strong class="font-mono">{{ $infoBayar['bank_rekening'] }}</strong></p>
                         <p>Atas Nama: <strong>{{ $infoBayar['bank_atas_nama'] }}</strong></p>
                     </div>
-                    <div x-show="metodeBayar === 'qris'" x-cloak class="mt-3 flex flex-col items-start gap-2 text-gray-700 sm:flex-row sm:items-center sm:gap-4">
-                        <div class="flex h-28 w-28 shrink-0 items-center justify-center rounded-lg border border-dashed border-[#D9CBB8] bg-white text-center text-xs text-gray-500">
-                            <span>QRIS<br>{{ $infoBayar['qris_nama'] }}</span>
-                        </div>
-                        <p class="text-xs leading-relaxed text-gray-600">Silakan lakukan scan QRIS melalui aplikasi e-wallet atau mobile banking Anda sesuai nominal yang tertera, kemudian unggah tangkapan layar bukti pembayaran di bawah ini.</p>
+                    <div x-show="metodeBayar === 'qris'" x-cloak class="mt-3 flex flex-col items-start gap-3 text-gray-700 sm:flex-row sm:items-center sm:gap-4">
+                        <a href="{{ asset('images/qris.png') }}" target="_blank" rel="noopener" class="shrink-0">
+                            <img src="{{ asset('images/qris.png') }}" alt="QRIS {{ $infoBayar['qris_nama'] }}" class="h-44 w-44 rounded-lg border border-[#E9E2D8] bg-white object-contain p-1">
+                        </a>
+                        <p class="text-xs leading-relaxed text-gray-600">Silakan lakukan scan QRIS melalui aplikasi e-wallet atau mobile banking Anda sesuai nominal yang tertera, kemudian unggah tangkapan layar bukti pembayaran di bawah ini. Klik gambar QRIS untuk memperbesar.</p>
                     </div>
                 </div>
 

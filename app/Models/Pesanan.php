@@ -21,9 +21,16 @@ class Pesanan extends Model
     ];
 
     public const STATUS_BAYAR = [
-        'belum_bayar' => 'Belum Bayar',
+        'belum_bayar' => 'Menunggu Konfirmasi',
         'dp' => 'DP',
         'lunas' => 'Lunas',
+    ];
+
+    /** Urutan progres status pembayaran */
+    public const URUTAN_BAYAR = [
+        'belum_bayar' => 0,
+        'dp' => 1,
+        'lunas' => 2,
     ];
 
     public const JENIS_BAYAR = [
@@ -147,9 +154,25 @@ class Pesanan extends Model
         return in_array($statusBaru, $this->statusBerikutnya(), true);
     }
 
+    /** Daftar status pembayaran yang diizinkan dari status saat ini */
+    public function statusBayarBerikutnya(): array
+    {
+        $urutanSaatIni = self::URUTAN_BAYAR[$this->status_bayar] ?? 0;
+
+        return collect(self::STATUS_BAYAR)
+            ->filter(fn ($label, $key) => (self::URUTAN_BAYAR[$key] ?? 0) >= $urutanSaatIni)
+            ->all();
+    }
+
+    public function bisaPindahBayarKe(string $statusBayarBaru): bool
+    {
+        return array_key_exists($statusBayarBaru, $this->statusBayarBerikutnya());
+    }
+
     /**
      * Ubah status pesanan + catat riwayat.
-     * Kalau dibatalkan, stok porsi menu dikembalikan otomatis.
+     * Kalau dibatalkan, stok porsi menu dikembalikan otomatis dan status verifikasi pembayaran disesuaikan.
+     * Kalau selesai, status pembayaran otomatis menjadi lunas.
      */
     public function ubahStatus(string $statusBaru, ?int $userId): void
     {
@@ -160,13 +183,30 @@ class Pesanan extends Model
                 throw new DomainException('Perubahan status tidak diizinkan dari status saat ini.');
             }
 
+            $update = ['status' => $statusBaru];
+
             if ($statusBaru === 'dibatalkan') {
                 foreach ($pesanan->detail as $d) {
                     Menu::whereKey($d->menu_id)->increment('stok_porsi', $d->qty);
                 }
+
+                $update['status_verifikasi'] = 'ditolak';
+                $update['catatan_verifikasi'] = $pesanan->catatan_verifikasi ?: 'Pesanan dibatalkan.';
+                $update['diverifikasi_oleh'] = $userId;
+                $update['diverifikasi_pada'] = now();
             }
 
-            $pesanan->update(['status' => $statusBaru]);
+            if ($statusBaru === 'selesai') {
+                $update['status_bayar'] = 'lunas';
+                if ($pesanan->status_verifikasi !== 'terverifikasi') {
+                    $update['status_verifikasi'] = 'terverifikasi';
+                    $update['catatan_verifikasi'] = $pesanan->catatan_verifikasi ?: 'Otomatis lunas saat pesanan selesai.';
+                    $update['diverifikasi_oleh'] = $userId;
+                    $update['diverifikasi_pada'] = now();
+                }
+            }
+
+            $pesanan->update($update);
             $pesanan->riwayatStatus()->create(['user_id' => $userId, 'status' => $statusBaru]);
         });
 

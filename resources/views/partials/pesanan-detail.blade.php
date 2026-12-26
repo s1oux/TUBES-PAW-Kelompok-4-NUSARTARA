@@ -24,26 +24,26 @@
 
 <div class="rounded-lg bg-white p-6 shadow-sm">
     <h3 class="font-semibold text-gray-800">Rincian pesanan</h3>
-    <div class="mt-3 overflow-x-auto">
+    <div class="mt-3 overflow-x-auto rounded-lg border border-[#EFEAE2]">
         <table class="min-w-full text-sm">
             <thead class="text-left text-xs uppercase text-gray-500">
-                <tr><th class="py-2 pr-4">Menu</th><th class="py-2 pr-4 text-right">Harga</th><th class="py-2 pr-4 text-right">Qty</th><th class="py-2 text-right">Subtotal</th></tr>
+                <tr><th class="px-4 py-3">Menu</th><th class="px-4 py-3 text-right">Harga</th><th class="px-4 py-3 text-right">Qty</th><th class="px-4 py-3 text-right">Subtotal</th></tr>
             </thead>
             <tbody class="divide-y">
                 @foreach ($pesanan->detail as $d)
                     <tr>
-                        <td class="py-2 pr-4">{{ $d->nama_menu }}</td>
-                        <td class="py-2 pr-4 text-right">@rupiah($d->harga)</td>
-                        <td class="py-2 pr-4 text-right">{{ $d->qty }}</td>
-                        <td class="py-2 text-right">@rupiah($d->subtotal)</td>
+                        <td class="px-4 py-3">{{ $d->nama_menu }}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">@rupiah($d->harga)</td>
+                        <td class="px-4 py-3 text-right">{{ $d->qty }}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">@rupiah($d->subtotal)</td>
                     </tr>
                 @endforeach
             </tbody>
             <tfoot>
                 <tr class="border-t-2">
-                    <td class="py-3 font-semibold" colspan="2">Total</td>
-                    <td class="py-3 pr-4 text-right font-semibold">{{ $pesanan->detail->sum('qty') }}</td>
-                    <td class="py-3 text-right font-semibold">@rupiah($pesanan->total)</td>
+                    <td class="px-4 py-3 font-semibold" colspan="2">Total</td>
+                    <td class="px-4 py-3 text-right font-semibold">{{ $pesanan->detail->sum('qty') }}</td>
+                    <td class="px-4 py-3 text-right font-semibold whitespace-nowrap">@rupiah($pesanan->total)</td>
                 </tr>
             </tfoot>
         </table>
@@ -75,15 +75,21 @@
             <dt class="text-gray-500">Status verifikasi</dt>
             <dd class="font-medium">
                 @php
-                    $verifClass = match ($pesanan->status_verifikasi) {
-                        'menunggu_verifikasi' => 'bg-yellow-100 text-yellow-800',
-                        'terverifikasi' => 'bg-green-100 text-green-800',
-                        'ditolak' => 'bg-red-100 text-red-800',
-                        default => 'bg-gray-100 text-gray-700',
-                    };
+                    if ($pesanan->status === 'dibatalkan') {
+                        $verifClass = 'bg-red-100 text-red-800';
+                        $verifLabel = 'Dibatalkan';
+                    } else {
+                        $verifClass = match ($pesanan->status_verifikasi) {
+                            'menunggu_verifikasi' => 'bg-yellow-100 text-yellow-800',
+                            'terverifikasi' => 'bg-green-100 text-green-800',
+                            'ditolak' => 'bg-red-100 text-red-800',
+                            default => 'bg-gray-100 text-gray-700',
+                        };
+                        $verifLabel = $pesanan->status_verifikasi_label;
+                    }
                 @endphp
                 <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $verifClass }}">
-                    {{ $pesanan->status_verifikasi_label }}
+                    {{ $verifLabel }}
                 </span>
             </dd>
         </div>

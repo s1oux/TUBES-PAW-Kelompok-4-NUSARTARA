@@ -50,9 +50,17 @@
                 </div>
 
                 <div class="rounded-xl border border-[#E9D8C4] bg-[#FBF8F2] p-3 text-sm">
-                    Nominal: <strong class="text-[#A64B2A]" x-text="rupiah(nominal)"></strong>
-                    <span x-show="metodeBayar === 'transfer_bank'" class="ml-2 text-gray-600">· {{ $infoBayar['bank_nama'] }} {{ $infoBayar['bank_rekening'] }} a.n. {{ $infoBayar['bank_atas_nama'] }}</span>
-                    <span x-show="metodeBayar === 'qris'" x-cloak class="ml-2 text-gray-600">· QRIS {{ $infoBayar['qris_nama'] }}</span>
+                    <div>
+                        Nominal: <strong class="text-[#A64B2A]" x-text="rupiah(nominal)"></strong>
+                        <span x-show="metodeBayar === 'transfer_bank'" class="ml-2 text-gray-600">· {{ $infoBayar['bank_nama'] }} {{ $infoBayar['bank_rekening'] }} a.n. {{ $infoBayar['bank_atas_nama'] }}</span>
+                        <span x-show="metodeBayar === 'qris'" x-cloak class="ml-2 text-gray-600">· QRIS {{ $infoBayar['qris_nama'] }}</span>
+                    </div>
+                    <div x-show="metodeBayar === 'qris'" x-cloak class="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                        <a href="{{ asset('images/qris.png') }}" target="_blank" rel="noopener" class="shrink-0">
+                            <img src="{{ asset('images/qris.png') }}" alt="QRIS {{ $infoBayar['qris_nama'] }}" class="h-40 w-40 rounded-lg border border-[#E9E2D8] bg-white object-contain p-1">
+                        </a>
+                        <p class="text-xs text-gray-600">Scan QRIS di samping sesuai nominal pembayaran, lalu unggah bukti pembayaran di bawah. Klik gambar untuk memperbesar.</p>
+                    </div>
                 </div>
 
                 <div>

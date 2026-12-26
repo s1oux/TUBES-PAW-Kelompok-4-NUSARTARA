@@ -83,22 +83,22 @@
             <h3 class="font-semibold text-gray-800">Pesanan terbaru</h3>
             <a href="{{ route('admin.pesanan.index') }}" class="text-xs text-indigo-600 hover:underline">Lihat semua</a>
         </div>
-        <div class="mt-3 overflow-x-auto">
+        <div class="mt-3 overflow-x-auto rounded-lg border border-[#EFEAE2]">
             <table class="min-w-full text-sm">
                 <thead class="text-left text-xs uppercase text-gray-500">
-                    <tr><th class="py-2 pr-4">Kode</th><th class="py-2 pr-4">Pelanggan</th><th class="py-2 pr-4">Tgl Acara</th><th class="py-2 pr-4">Total</th><th class="py-2">Status</th></tr>
+                    <tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Pelanggan</th><th class="px-4 py-3">Tgl Acara</th><th class="px-4 py-3">Total</th><th class="px-4 py-3">Status</th></tr>
                 </thead>
                 <tbody class="divide-y">
                     @forelse ($pesananTerbaru as $p)
                         <tr>
-                            <td class="py-2 pr-4"><a href="{{ route('admin.pesanan.show', $p) }}" class="text-indigo-600 hover:underline">{{ $p->kode_pesanan }}</a></td>
-                            <td class="py-2 pr-4">{{ $p->pelanggan?->nama }}</td>
-                            <td class="py-2 pr-4">{{ $p->tanggal_acara->format('d/m/Y') }}</td>
-                            <td class="py-2 pr-4">@rupiah($p->total)</td>
-                            <td class="py-2"><x-status-badge :status="$p->status" /></td>
+                            <td class="px-4 py-3"><a href="{{ route('admin.pesanan.show', $p) }}" class="text-indigo-600 hover:underline">{{ $p->kode_pesanan }}</a></td>
+                            <td class="px-4 py-3">{{ $p->pelanggan?->nama }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">{{ $p->tanggal_acara->format('d/m/Y') }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">@rupiah($p->total)</td>
+                            <td class="px-4 py-3"><x-status-badge :status="$p->status" /></td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="py-4 text-center text-gray-500">Belum ada pesanan.</td></tr>
+                        <tr><td colspan="5" class="px-4 py-6 text-center text-gray-500">Belum ada pesanan.</td></tr>
                     @endforelse
                 </tbody>
             </table>

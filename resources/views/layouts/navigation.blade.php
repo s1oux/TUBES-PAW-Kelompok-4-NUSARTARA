@@ -37,9 +37,9 @@
             $links[] = ['Pengguna', 'users', route('admin.users.index'), request()->routeIs('admin.users.*')];
         }
     } else {
-        $links[] = ['Katalog Menu', 'catalog', route('home'), request()->routeIs('home')];
+        $links[] = ['Katalog Menu', 'catalog', route('home'), request()->routeIs('home', 'pesanan.create')];
         if ($user) {
-            $links[] = ['Riwayat Pesanan', 'orders', route('pesanan.index'), request()->routeIs('pesanan.*')];
+            $links[] = ['Riwayat Pesanan', 'orders', route('pesanan.index'), request()->routeIs('pesanan.index', 'pesanan.show')];
         }
     }
 @endphp

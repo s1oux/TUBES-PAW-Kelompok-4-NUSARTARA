@@ -15,8 +15,8 @@ return [
 
     // Informasi pembayaran yang ditampilkan ke pelanggan
     'pembayaran' => [
-        'bank_nama' => 'Bank BCA',
-        'bank_rekening' => '1234567890',
+        'bank_nama' => 'Bank BRI',
+        'bank_rekening' => '033901133270503',
         'bank_atas_nama' => 'Catering Bu Sar / NUSARTARA',
         'qris_nama' => 'NUSARTARA Catering',
     ],

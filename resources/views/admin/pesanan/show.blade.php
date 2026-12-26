@@ -10,18 +10,18 @@
                 @if ($kebutuhan->isEmpty())
                     <p class="mt-2 text-sm text-gray-500">Resep menu pada pesanan ini belum diisi.</p>
                 @else
-                    <div class="mt-3 overflow-x-auto">
+                    <div class="mt-3 overflow-x-auto rounded-lg border border-[#EFEAE2]">
                         <table class="min-w-full text-sm">
                             <thead class="text-left text-xs uppercase text-gray-500">
-                                <tr><th class="py-2 pr-4">Bahan</th><th class="py-2 pr-4 text-right">Dibutuhkan</th><th class="py-2 pr-4 text-right">Stok saat ini</th><th class="py-2">Status</th></tr>
+                                <tr><th class="px-4 py-3">Bahan</th><th class="px-4 py-3 text-right">Dibutuhkan</th><th class="px-4 py-3 text-right">Stok saat ini</th><th class="px-4 py-3">Status</th></tr>
                             </thead>
                             <tbody class="divide-y">
                                 @foreach ($kebutuhan as $k)
                                     <tr>
-                                        <td class="py-2 pr-4">{{ $k['nama'] }}</td>
-                                        <td class="py-2 pr-4 text-right">{{ round($k['perlu'], 2) }} {{ $k['satuan'] }}</td>
-                                        <td class="py-2 pr-4 text-right">{{ round($k['stok'], 2) }} {{ $k['satuan'] }}</td>
-                                        <td class="py-2">
+                                        <td class="px-4 py-3">{{ $k['nama'] }}</td>
+                                        <td class="px-4 py-3 text-right whitespace-nowrap">{{ round($k['perlu'], 2) }} {{ $k['satuan'] }}</td>
+                                        <td class="px-4 py-3 text-right whitespace-nowrap">{{ round($k['stok'], 2) }} {{ $k['satuan'] }}</td>
+                                        <td class="px-4 py-3">
                                             @if ($k['stok'] >= $k['perlu'])
                                                 <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800">Cukup</span>
                                             @else
@@ -62,11 +62,16 @@
                 <h3 class="font-semibold text-gray-800">Status pembayaran</h3>
                 @if ($pesanan->status === 'dibatalkan')
                     <p class="mt-2 text-sm text-gray-500">Pesanan dibatalkan.</p>
+                @elseif ($pesanan->status_bayar === 'lunas')
+                    <div class="mt-3 flex items-center gap-2">
+                        <x-status-badge status="lunas" />
+                        <span class="text-xs text-gray-500">Pembayaran sudah selesai.</span>
+                    </div>
                 @else
                     <form method="POST" action="{{ route('admin.pesanan.bayar', $pesanan) }}" class="mt-3 space-y-3">
                         @csrf @method('PATCH')
                         <select name="status_bayar" class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            @foreach (\App\Models\Pesanan::STATUS_BAYAR as $k => $label)
+                            @foreach ($pesanan->statusBayarBerikutnya() as $k => $label)
                                 <option value="{{ $k }}" @selected($pesanan->status_bayar === $k)>{{ $label }}</option>
                             @endforeach
                         </select>
@@ -82,7 +87,7 @@
                     <form method="POST" action="{{ route('admin.pesanan.verifikasi', $pesanan) }}" class="mt-3 space-y-3">
                         @csrf @method('PATCH')
                         <textarea name="catatan_verifikasi" rows="2" placeholder="Catatan (opsional, mis. alasan penolakan)"
-                                  class="block w-full rounded-md border-gray-300 text-sm shadow-sm">{{ old('catatan_verifikasi', $pesanan->catatan_verifikasi) }}</textarea>
+                                  class="block w-full resize-none rounded-md border-gray-300 text-sm shadow-sm">{{ old('catatan_verifikasi', $pesanan->catatan_verifikasi) }}</textarea>
                         <div class="flex flex-col gap-2">
                             <button type="submit" name="aksi" value="terima"
                                     class="w-full rounded-lg bg-[#66765B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#55634B]">

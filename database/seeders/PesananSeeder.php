@@ -10,7 +10,7 @@ use App\Models\RiwayatStatus;
 use Illuminate\Database\Seeder;
 
 /**
- * Data contoh supaya dashboard dan laporan tidak kosong saat demo.
+ * Data contoh acak
  */
 class PesananSeeder extends Seeder
 {
@@ -23,31 +23,76 @@ class PesananSeeder extends Seeder
             return;
         }
 
-        $statusList = ['selesai', 'selesai', 'selesai', 'siap_dikirim', 'diproses', 'menunggu_konfirmasi', 'dibatalkan', 'selesai'];
-        $bayarList = ['lunas', 'lunas', 'dp', 'dp', 'belum_bayar', 'belum_bayar', 'belum_bayar', 'lunas'];
+        $statusList = ['selesai', 'diproses', 'selesai', 'dibatalkan', 'siap_dikirim', 'menunggu_konfirmasi', 'selesai', 'selesai'];
+        shuffle($statusList);
 
-        for ($i = 0; $i < 8; $i++) {
-            $tgl = now()->subDays($i * 3 + 1)->setTime(10, 0);
+        $pilihanJam = ['08:30:00', '09:45:00', '10:15:00', '11:30:00', '12:45:00', '13:15:00', '14:30:00', '16:00:00', '17:30:00', '18:45:00', '19:15:00'];
+        $metodeList = ['qris', 'transfer_bank'];
+        $catatanList = [null, null, 'Mohon dikirim tepat waktu', 'Tanpa sambal terlalu pedas', 'Kemasan dipisah per lantai', null];
+
+        // buat data acak
+        $hariAcak = collect(range(1, 45))->shuffle()->take(8)->values();
+
+        foreach ($hariAcak as $i => $hariLalu) {
+            $jamPesan = random_int(7, 21);
+            $menitPesan = random_int(0, 59);
+            $tgl = now()->subDays($hariLalu)->setTime($jamPesan, $menitPesan, random_int(0, 59));
+
             $status = $statusList[$i];
+            $tglAcara = $tgl->copy()->addDays(random_int(2, 12))->toDateString();
+            $jamAcara = $pilihanJam[array_rand($pilihanJam)];
+            $metode = $metodeList[array_rand($metodeList)];
+
+            // status bayar & verifikasi sinkron dengan status pesanan
+            if ($status === 'selesai') {
+                $statusBayar = 'lunas';
+                $jenisBayar = random_int(0, 1) ? 'lunas' : 'dp';
+                $statusVerifikasi = 'terverifikasi';
+                $catatanVerifikasi = 'Pembayaran sudah diverifikasi.';
+            } elseif ($status === 'dibatalkan') {
+                $statusBayar = 'belum_bayar';
+                $jenisBayar = random_int(0, 1) ? 'dp' : 'lunas';
+                $statusVerifikasi = 'ditolak';
+                $catatanVerifikasi = 'Pesanan dibatalkan.';
+            } elseif ($status === 'siap_dikirim' || $status === 'diproses') {
+                $statusBayar = random_int(0, 1) ? 'dp' : 'lunas';
+                $jenisBayar = $statusBayar;
+                $statusVerifikasi = 'terverifikasi';
+                $catatanVerifikasi = null;
+            } else {
+                $statusBayar = 'belum_bayar';
+                $jenisBayar = random_int(0, 1) ? 'dp' : 'lunas';
+                $statusVerifikasi = 'belum_upload';
+                $catatanVerifikasi = null;
+            }
 
             $pesanan = new Pesanan([
-                'kode_pesanan' => 'CBS-' . $tgl->format('Ymd') . '-' . str_pad((string) ($i + 1), 4, '0', STR_PAD_LEFT),
+                'kode_pesanan' => 'CBS-' . $tgl->format('Ymd') . '-' . str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT),
                 'pelanggan_id' => $pelanggan->id,
-                'tanggal_acara' => $tgl->copy()->addDays(4)->toDateString(),
-                'jam_acara' => '12:00:00',
+                'tanggal_acara' => $tglAcara,
+                'jam_acara' => $jamAcara,
                 'alamat_antar' => $pelanggan->alamat,
-                'catatan' => null,
+                'catatan' => $catatanList[array_rand($catatanList)],
                 'total' => 0,
                 'status' => $status,
-                'status_bayar' => $bayarList[$i],
+                'status_bayar' => $statusBayar,
+                'jenis_bayar' => $jenisBayar,
+                'metode_bayar' => $metode,
+                'nominal_bayar' => 0,
+                'status_verifikasi' => $statusVerifikasi,
+                'catatan_verifikasi' => $catatanVerifikasi,
             ]);
             $pesanan->created_at = $tgl;
             $pesanan->updated_at = $tgl;
             $pesanan->save();
 
+            $jumlahItem = random_int(1, 3);
+            $menuTerpilih = $menus->shuffle()->take($jumlahItem);
             $total = 0;
-            foreach ([$menus[$i % $menus->count()], $menus[($i + 2) % $menus->count()]] as $n => $menu) {
-                $qty = 10 + $i + ($n * 5);
+
+            foreach ($menuTerpilih as $menu) {
+                $isTumpengBesar = str_contains($menu->nama, 'Tumpeng');
+                $qty = $isTumpengBesar ? random_int(1, 3) : random_int(10, 45);
                 $subtotal = (float) $menu->harga * $qty;
                 $total += $subtotal;
 
@@ -61,11 +106,33 @@ class PesananSeeder extends Seeder
                 ]);
             }
 
-            $pesanan->update(['total' => $total]);
+            $nominalBayar = $jenisBayar === 'dp' ? round($total * 0.5, 2) : $total;
+            $pesanan->update([
+                'total' => $total,
+                'nominal_bayar' => $nominalBayar,
+            ]);
 
             $riwayat = new RiwayatStatus(['pesanan_id' => $pesanan->id, 'user_id' => null, 'status' => 'menunggu_konfirmasi']);
             $riwayat->created_at = $tgl;
             $riwayat->save();
+
+            if ($status !== 'menunggu_konfirmasi') {
+                $urutan = match ($status) {
+                    'diproses' => ['diproses'],
+                    'siap_dikirim' => ['diproses', 'siap_dikirim'],
+                    'selesai' => ['diproses', 'siap_dikirim', 'selesai'],
+                    'dibatalkan' => ['dibatalkan'],
+                    default => [],
+                };
+
+                $waktuLangkah = $tgl->copy();
+                foreach ($urutan as $st) {
+                    $waktuLangkah = $waktuLangkah->copy()->addHours(random_int(2, 18))->addMinutes(random_int(5, 50));
+                    $r = new RiwayatStatus(['pesanan_id' => $pesanan->id, 'user_id' => null, 'status' => $st]);
+                    $r->created_at = $waktuLangkah;
+                    $r->save();
+                }
+            }
         }
     }
 }

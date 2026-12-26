@@ -86,7 +86,9 @@ class PesananController extends Controller
 
         $pesan = 'Status pesanan diubah menjadi "' . $pesanan->status_label . '".';
         if ($data['status'] === 'dibatalkan') {
-            $pesan .= ' Stok porsi menu sudah dikembalikan.';
+            $pesan .= ' Stok porsi menu sudah dikembalikan dan status verifikasi pembayaran diperbarui.';
+        } elseif ($data['status'] === 'selesai') {
+            $pesan .= ' Status pembayaran otomatis diubah menjadi Lunas.';
         }
 
         return back()->with('success', $pesan);
@@ -100,6 +102,10 @@ class PesananController extends Controller
 
         if ($pesanan->status === 'dibatalkan') {
             return back()->with('error', 'Pesanan yang dibatalkan tidak bisa diubah status pembayarannya.');
+        }
+
+        if (! $pesanan->bisaPindahBayarKe($data['status_bayar'])) {
+            return back()->with('error', 'Status pembayaran tidak boleh dikembalikan ke tahap sebelumnya.');
         }
 
         $pesanan->update($data);

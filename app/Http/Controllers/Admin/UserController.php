@@ -11,22 +11,20 @@ use Illuminate\Validation\Rules\Password;
 class UserController extends Controller
 {
     private const ROLE_STAFF = [
-        User::ROLE_PEMILIK => 'Pemilik',
         User::ROLE_TIM_CATERING => 'Tim Catering',
     ];
 
     public function index(Request $request)
     {
-        $sort = in_array($request->query('sort'), ['name', 'email', 'role', 'created_at'], true) ? $request->query('sort') : 'name';
+        $sort = in_array($request->query('sort'), ['name', 'email', 'created_at'], true) ? $request->query('sort') : 'name';
         $dir = $request->query('dir') === 'desc' ? 'desc' : 'asc';
 
         $users = User::query()
-            ->whereIn('role', array_keys(self::ROLE_STAFF))
+            ->where('role', User::ROLE_TIM_CATERING)
             ->when($request->filled('q'), function ($q) use ($request) {
                 $q->where(fn ($w) => $w->where('name', 'like', '%' . $request->q . '%')
                     ->orWhere('email', 'like', '%' . $request->q . '%'));
             })
-            ->when(array_key_exists((string) $request->role, self::ROLE_STAFF), fn ($q) => $q->where('role', $request->role))
             ->orderBy($sort, $dir)
             ->paginate(10)
             ->withQueryString();
@@ -36,7 +34,7 @@ class UserController extends Controller
 
     public function create()
     {
-        return view('admin.users.form', ['user' => new User(), 'roleOptions' => self::ROLE_STAFF, 'roleTerkunci' => false]);
+        return view('admin.users.form', ['user' => new User(['role' => User::ROLE_TIM_CATERING]), 'roleOptions' => self::ROLE_STAFF, 'roleTerkunci' => true]);
     }
 
     public function store(Request $request)
@@ -44,38 +42,31 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', Rule::in(array_keys(self::ROLE_STAFF))],
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
         $user = new User(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password']]);
-        $user->role = $data['role'];
+        $user->role = User::ROLE_TIM_CATERING;
         $user->email_verified_at = now();
         $user->save();
 
-        return redirect()->route('admin.users.index')->with('success', 'Pengguna berhasil ditambahkan.');
+        return redirect()->route('admin.users.index')->with('success', 'Akun tim catering berhasil ditambahkan.');
     }
 
     public function edit(User $user)
     {
-        abort_if($user->isPelanggan(), 403, 'Akun pelanggan tidak dapat dikelola oleh pemilik.');
+        abort_unless($user->isTimCatering(), 403, 'Manajemen pengguna hanya untuk akun tim catering.');
 
-        // Peran tidak bisa diubah untuk akun sendiri
-        $terkunci = $user->id === auth()->id();
-
-        return view('admin.users.form', ['user' => $user, 'roleOptions' => self::ROLE_STAFF, 'roleTerkunci' => $terkunci]);
+        return view('admin.users.form', ['user' => $user, 'roleOptions' => self::ROLE_STAFF, 'roleTerkunci' => true]);
     }
 
     public function update(Request $request, User $user)
     {
-        abort_if($user->isPelanggan(), 403, 'Akun pelanggan tidak dapat dikelola oleh pemilik.');
-
-        $terkunci = $user->id === auth()->id();
+        abort_unless($user->isTimCatering(), 403, 'Manajemen pengguna hanya untuk akun tim catering.');
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role' => $terkunci ? ['nullable'] : ['required', Rule::in(array_keys(self::ROLE_STAFF))],
             'password' => ['nullable', 'confirmed', Password::defaults()],
         ]);
 
@@ -85,24 +76,17 @@ class UserController extends Controller
         if (! empty($data['password'])) {
             $user->password = $data['password'];
         }
-        if (! $terkunci) {
-            $user->role = $data['role'];
-        }
         $user->save();
 
-        return redirect()->route('admin.users.index')->with('success', 'Data pengguna berhasil diperbarui.');
+        return redirect()->route('admin.users.index')->with('success', 'Data akun tim catering berhasil diperbarui.');
     }
 
     public function destroy(User $user)
     {
-        abort_if($user->isPelanggan(), 403, 'Akun pelanggan tidak dapat dikelola oleh pemilik.');
-
-        if ($user->id === auth()->id()) {
-            return back()->with('error', 'Anda tidak bisa menghapus akun yang sedang dipakai.');
-        }
+        abort_unless($user->isTimCatering(), 403, 'Manajemen pengguna hanya untuk akun tim catering.');
 
         $user->delete();
 
-        return redirect()->route('admin.users.index')->with('success', 'Pengguna berhasil dihapus.');
+        return redirect()->route('admin.users.index')->with('success', 'Akun tim catering berhasil dihapus.');
     }
 }

@@ -22,10 +22,6 @@
                     <p class="hero__lead">Dari nasi box kantor sampai tumpeng syukuran: bumbu diracik sendiri, bahan dipilih setiap pagi, diantar tepat waktu.</p>
                     <div style="display:flex;flex-wrap:wrap;gap:var(--space-3)">
                         <a class="btn btn--primary" href="#katalog">Pilih Paket</a>
-                        @guest
-                            <a class="btn btn--ghost" href="{{ route('register') }}">Daftar</a>
-                            <a class="btn btn--ghost" href="{{ route('login') }}">Masuk</a>
-                        @endguest
                     </div>
                 </div>
                 <ul class="hero__facts reveal" aria-label="Keunggulan layanan">
