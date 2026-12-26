@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+        'url' => env('FONNTE_URL', 'https://api.fonnte.com/send'),
+        'country_code' => env('WHATSAPP_COUNTRY_CODE', '62'),
+        'enabled' => env('WHATSAPP_ENABLED', true),
+    ],
+
 ];

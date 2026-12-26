@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use App\Models\Resep;
+use App\Services\WhatsAppService;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -72,7 +73,7 @@ class PesananController extends Controller
         return view('admin.pesanan.show', compact('pesanan', 'kebutuhan'));
     }
 
-    public function updateStatus(Request $request, Pesanan $pesanan)
+    public function updateStatus(Request $request, Pesanan $pesanan, WhatsAppService $whatsapp)
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(Pesanan::STATUS))],
@@ -84,6 +85,8 @@ class PesananController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        $whatsapp->kirimUpdateStatus($pesanan->fresh(['pelanggan', 'detail']));
+
         $pesan = 'Status pesanan diubah menjadi "' . $pesanan->status_label . '".';
         if ($data['status'] === 'dibatalkan') {
             $pesan .= ' Stok porsi menu sudah dikembalikan dan status verifikasi pembayaran diperbarui.';
@@ -94,7 +97,7 @@ class PesananController extends Controller
         return back()->with('success', $pesan);
     }
 
-    public function updateBayar(Request $request, Pesanan $pesanan)
+    public function updateBayar(Request $request, Pesanan $pesanan, WhatsAppService $whatsapp)
     {
         $data = $request->validate([
             'status_bayar' => ['required', Rule::in(array_keys(Pesanan::STATUS_BAYAR))],
@@ -110,10 +113,12 @@ class PesananController extends Controller
 
         $pesanan->update($data);
 
+        $whatsapp->kirimUpdateBayar($pesanan->fresh(['pelanggan', 'detail']));
+
         return back()->with('success', 'Status pembayaran diperbarui.');
     }
 
-    public function verifikasiBayar(Request $request, Pesanan $pesanan)
+    public function verifikasiBayar(Request $request, Pesanan $pesanan, WhatsAppService $whatsapp)
     {
         $data = $request->validate([
             'aksi' => ['required', Rule::in(['terima', 'tolak'])],
@@ -143,6 +148,8 @@ class PesananController extends Controller
                 'diverifikasi_pada' => now(),
             ]);
 
+            $whatsapp->kirimVerifikasiBayar($pesanan->fresh(['pelanggan', 'detail']), true);
+
             return back()->with('success', 'Bukti pembayaran diverifikasi. Status pembayaran otomatis diubah menjadi ' . $pesanan->status_bayar_label . '.');
         }
 
@@ -153,6 +160,8 @@ class PesananController extends Controller
             'diverifikasi_oleh' => $request->user()->id,
             'diverifikasi_pada' => now(),
         ]);
+
+        $whatsapp->kirimVerifikasiBayar($pesanan->fresh(['pelanggan', 'detail']), false);
 
         return back()->with('success', 'Bukti pembayaran ditolak. Pelanggan dapat mengupload ulang bukti pembayaran.');
     }

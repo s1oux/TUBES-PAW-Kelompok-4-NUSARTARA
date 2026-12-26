@@ -7,6 +7,7 @@ use App\Models\Menu;
 use App\Models\Pelanggan;
 use App\Models\Pesanan;
 use App\Models\PesananDetail;
+use App\Services\WhatsAppService;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,7 @@ class PesananController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, WhatsAppService $whatsapp)
     {
         $pelanggan = $this->pelangganSaya($request);
         $minPorsi = (int) config('catering.min_porsi');
@@ -151,6 +152,8 @@ class PesananController extends Controller
             return $pesanan;
         });
 
+        $whatsapp->kirimPesananBaru($pesanan);
+
         return redirect()->route('pesanan.show', $pesanan)
             ->with('success', 'Pesanan berhasil dibuat. Mohon tunggu konfirmasi dari tim catering.');
     }
@@ -163,7 +166,7 @@ class PesananController extends Controller
         return view('pesanan.show', compact('pesanan'));
     }
 
-    public function uploadBukti(Request $request, Pesanan $pesanan)
+    public function uploadBukti(Request $request, Pesanan $pesanan, WhatsAppService $whatsapp)
     {
         $this->pastikanMilikSaya($request, $pesanan);
 
@@ -202,10 +205,12 @@ class PesananController extends Controller
             'diverifikasi_pada' => null,
         ]);
 
+        $whatsapp->kirimUploadBukti($pesanan->fresh(['pelanggan', 'detail']));
+
         return back()->with('success', 'Bukti pembayaran berhasil diupload dan menunggu verifikasi pemilik.');
     }
 
-    public function batal(Request $request, Pesanan $pesanan)
+    public function batal(Request $request, Pesanan $pesanan, WhatsAppService $whatsapp)
     {
         $this->pastikanMilikSaya($request, $pesanan);
 
@@ -218,6 +223,8 @@ class PesananController extends Controller
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
+
+        $whatsapp->kirimUpdateStatus($pesanan->fresh(['pelanggan', 'detail']));
 
         return back()->with('success', 'Pesanan berhasil dibatalkan.');
     }
