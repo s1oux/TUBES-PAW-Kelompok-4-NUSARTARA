@@ -56,12 +56,29 @@ class AuthController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'no_hp' => ['required', 'string', 'regex:/^[0-9+\-\s]{8,20}$/'],
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email:rfc',
+                'regex:/^[^@\s]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/',
+                'max:255',
+                'unique:users,email',
+            ],
+            'no_hp' => ['required', 'string', 'regex:/^(?:\+62|62|0)[0-9\-\s]{8,16}$/'],
             'alamat' => ['required', 'string', 'max:500'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ], [
-            'no_hp.regex' => 'Nomor HP hanya boleh berisi angka, spasi, tanda + atau -, minimal 8 digit.',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.regex' => 'Email harus menggunakan domain yang valid (contoh: nama@gmail.com atau nama@perusahaan.co.id).',
+            'email.unique' => 'Alamat email ini sudah terdaftar.',
+            'no_hp.required' => 'Nomor HP / WhatsApp wajib diisi.',
+            'no_hp.regex' => 'Nomor HP harus diawali 0, 62, atau +62 dengan panjang 10–15 digit angka.',
+            'alamat.required' => 'Alamat wajib diisi.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
         // Pendaftaran publik SELALU menjadi role pelanggan (default kolom role)
