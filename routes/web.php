@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:pemilik,tim_catering'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('kategori', KategoriMenuController::class)->except('show')->parameters(['kategori' => 'kategori']);
     Route::resource('menu', MenuController::class)->except('show')->parameters(['menu' => 'menu']);
+    Route::patch('menu/{menu}/toggle-tersedia', [MenuController::class, 'toggleTersedia'])->name('menu.toggle-tersedia');
     Route::resource('bahan-baku', BahanBakuController::class)->except('show')->parameters(['bahan-baku' => 'bahanBaku']);
 
     Route::get('pesanan', [AdminPesananController::class, 'index'])->name('pesanan.index');

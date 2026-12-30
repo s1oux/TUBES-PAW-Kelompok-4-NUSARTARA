@@ -65,10 +65,24 @@
                         </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             <a href="{{ route('admin.menu.edit', $m) }}" class="text-indigo-600 hover:underline">Ubah</a>
-                            <form method="POST" action="{{ route('admin.menu.destroy', $m) }}" onsubmit="return confirm('Hapus menu ini?')" class="ms-3 inline">
-                                @csrf @method('DELETE')
-                                <button class="text-red-600 hover:underline">Hapus</button>
+
+                            <form method="POST" action="{{ route('admin.menu.toggle-tersedia', $m) }}" class="ms-3 inline">
+                                @csrf @method('PATCH')
+                                @if ($m->tersedia)
+                                    <button type="submit" class="text-amber-600 hover:underline">Nonaktifkan</button>
+                                @else
+                                    <button type="submit" class="text-green-600 hover:underline">Aktifkan</button>
+                                @endif
                             </form>
+
+                            @if ($m->detail_pesanan_count === 0)
+                                <form method="POST" action="{{ route('admin.menu.destroy', $m) }}" onsubmit="return confirm('Hapus menu ini?')" class="ms-3 inline">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+                                </form>
+                            @else
+                                <span class="ms-3 text-xs text-gray-400" title="Menu sudah memiliki {{ $m->detail_pesanan_count }} riwayat pesanan">Pernah dipesan</span>
+                            @endif
                         </td>
                     </tr>
                 @empty

@@ -18,6 +18,7 @@ class MenuController extends Controller
         $dir = $request->query('dir') === 'desc' ? 'desc' : 'asc';
 
         $menu = Menu::with('kategori')
+            ->withCount('detailPesanan')
             ->when($request->filled('q'), fn ($q) => $q->where('nama', 'like', '%' . $request->q . '%'))
             ->when($request->filled('kategori'), fn ($q) => $q->where('kategori_menu_id', $request->kategori))
             ->when($request->query('tersedia') === '1', fn ($q) => $q->where('tersedia', true))
@@ -95,13 +96,26 @@ class MenuController extends Controller
         return redirect()->route('admin.menu.index')->with('success', 'Menu berhasil diperbarui.');
     }
 
+    public function toggleTersedia(Menu $menu)
+    {
+        $menu->update([
+            'tersedia' => ! $menu->tersedia,
+        ]);
+
+        $pesan = $menu->tersedia
+            ? "Menu \"{$menu->nama}\" berhasil diaktifkan."
+            : "Menu \"{$menu->nama}\" berhasil dinonaktifkan.";
+
+        return back()->with('success', $pesan);
+    }
+
     public function destroy(Menu $menu)
     {
         if ($menu->detailPesanan()->exists()) {
             return back()->with('error', 'Menu tidak bisa dihapus karena sudah pernah dipesan. Nonaktifkan saja dengan mengubah status menjadi tidak tersedia.');
         }
 
-        if ($menu->foto) {
+        if ($menu->foto && ! str_starts_with($menu->foto, 'images/')) {
             Storage::disk('public')->delete($menu->foto);
         }
         $menu->delete();
