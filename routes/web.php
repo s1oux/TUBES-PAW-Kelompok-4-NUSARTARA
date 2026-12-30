@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PesananController as AdminPesananController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Customer\MidtransController;
 use App\Http\Controllers\Customer\PesananController as CustomerPesananController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
@@ -71,5 +72,7 @@ Route::middleware(['auth', 'role:pelanggan'])->prefix('pesanan-saya')->name('pes
     Route::post('/', [CustomerPesananController::class, 'store'])->name('store');
     Route::get('/{pesanan}', [CustomerPesananController::class, 'show'])->name('show');
     Route::post('/{pesanan}/bukti-bayar', [CustomerPesananController::class, 'uploadBukti'])->name('bukti');
+    Route::post('/{pesanan}/midtrans/snap', [MidtransController::class, 'createSnapToken'])->name('midtrans.snap');
+    Route::post('/{pesanan}/midtrans/confirm', [MidtransController::class, 'confirmPayment'])->name('midtrans.confirm');
     Route::patch('/{pesanan}/batal', [CustomerPesananController::class, 'batal'])->name('batal');
 });

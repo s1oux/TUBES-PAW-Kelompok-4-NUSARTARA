@@ -7,6 +7,7 @@ use App\Models\Menu;
 use App\Models\Pelanggan;
 use App\Models\Pesanan;
 use App\Models\PesananDetail;
+use App\Services\MidtransService;
 use App\Services\WhatsAppService;
 use DomainException;
 use Illuminate\Http\Request;
@@ -61,14 +62,20 @@ class PesananController extends Controller
             'catatan' => ['nullable', 'string', 'max:500'],
             'jenis_bayar' => ['required', Rule::in(array_keys(Pesanan::JENIS_BAYAR))],
             'metode_bayar' => ['required', Rule::in(array_keys(Pesanan::METODE_BAYAR))],
-            'bukti_bayar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'bukti_bayar' => [
+                Rule::requiredIf(fn () => $request->input('metode_bayar') === 'transfer_bank'),
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
             'items' => ['required', 'array'],
             'items.*' => ['nullable', 'integer', 'min:0', 'max:10000'],
         ], [
             'tanggal_acara.after_or_equal' => "Pesanan minimal dibuat H-{$minHari}. Tanggal acara paling cepat " . today()->addDays($minHari)->translatedFormat('d F Y') . '.',
             'jenis_bayar.required' => 'Pilih jenis pembayaran (DP atau Lunas).',
             'metode_bayar.required' => 'Pilih metode pembayaran (QRIS atau Transfer Bank).',
-            'bukti_bayar.required' => 'Upload bukti pembayaran terlebih dahulu.',
+            'bukti_bayar.required' => 'Upload bukti pembayaran terlebih dahulu untuk metode Transfer Bank.',
             'bukti_bayar.image' => 'Bukti pembayaran harus berupa file gambar.',
             'bukti_bayar.mimes' => 'Format bukti pembayaran harus JPG, JPEG, PNG, atau WEBP.',
             'bukti_bayar.max' => 'Ukuran bukti pembayaran maksimal 2 MB.',
@@ -110,9 +117,12 @@ class PesananController extends Controller
             }
         }
 
-        $buktiPath = $request->file('bukti_bayar')->store('bukti-bayar', 'public');
+        $buktiPath = ($data['metode_bayar'] === 'transfer_bank' && $request->hasFile('bukti_bayar'))
+            ? $request->file('bukti_bayar')->store('bukti-bayar', 'public')
+            : null;
+        $statusVerifikasiAwal = $buktiPath ? 'menunggu_verifikasi' : 'belum_upload';
 
-        $pesanan = DB::transaction(function () use ($items, $data, $pelanggan, $request, $buktiPath) {
+        $pesanan = DB::transaction(function () use ($items, $data, $pelanggan, $request, $buktiPath, $statusVerifikasiAwal) {
             $menus = Menu::whereIn('id', $items->keys())->lockForUpdate()->get()->keyBy('id');
             $total = 0;
             $baris = [];
@@ -129,7 +139,6 @@ class PesananController extends Controller
                         'items' => "Stok {$menu->nama} tidak mencukupi (sisa {$menu->stok_porsi} {$satuan}).",
                     ]);
                 }
-
 
                 $subtotal = (float) $menu->harga * $qty;
                 $total += $subtotal;
@@ -159,7 +168,7 @@ class PesananController extends Controller
                 'metode_bayar' => $data['metode_bayar'],
                 'nominal_bayar' => $nominalBayar,
                 'bukti_bayar' => $buktiPath,
-                'status_verifikasi' => 'menunggu_verifikasi',
+                'status_verifikasi' => $statusVerifikasiAwal,
             ]);
 
             foreach ($baris as $b) {
@@ -185,16 +194,25 @@ class PesananController extends Controller
 
         $whatsapp->kirimPesananBaru($pesanan);
 
+        $pesanSukses = $data['metode_bayar'] === 'qris'
+            ? 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran QRIS melalui Midtrans Sandbox di bawah ini.'
+            : 'Pesanan berhasil dibuat. Mohon tunggu konfirmasi dari tim catering.';
+
         return redirect()->route('pesanan.show', $pesanan)
-            ->with('success', 'Pesanan berhasil dibuat. Mohon tunggu konfirmasi dari tim catering.');
+            ->with('success', $pesanSukses);
     }
 
-    public function show(Request $request, Pesanan $pesanan)
+    public function show(Request $request, Pesanan $pesanan, MidtransService $midtrans)
     {
         $this->pastikanMilikSaya($request, $pesanan);
         $pesanan->load(['detail', 'riwayatStatus', 'pelanggan']);
 
-        return view('pesanan.show', compact('pesanan'));
+        return view('pesanan.show', [
+            'pesanan' => $pesanan,
+            'midtransConfigured' => $midtrans->isConfigured(),
+            'midtransClientKey' => $midtrans->clientKey(),
+            'midtransSnapUrl' => $midtrans->snapJsUrl(),
+        ]);
     }
 
     public function uploadBukti(Request $request, Pesanan $pesanan, WhatsAppService $whatsapp)

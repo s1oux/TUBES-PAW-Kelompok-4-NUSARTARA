@@ -223,17 +223,15 @@
                         <p>No. Rekening: <strong class="font-mono">{{ $infoBayar['bank_rekening'] }}</strong></p>
                         <p>Atas Nama: <strong>{{ $infoBayar['bank_atas_nama'] }}</strong></p>
                     </div>
-                    <div x-show="metodeBayar === 'qris'" x-cloak class="mt-3 flex flex-col items-start gap-3 text-gray-700 sm:flex-row sm:items-center sm:gap-4">
-                        <a href="{{ asset('images/qris.png') }}" target="_blank" rel="noopener" class="shrink-0">
-                            <img src="{{ asset('images/qris.png') }}" alt="QRIS {{ $infoBayar['qris_nama'] }}" class="h-44 w-44 rounded-lg border border-[#E9E2D8] bg-white object-contain p-1">
-                        </a>
-                        <p class="text-xs leading-relaxed text-gray-600">Silakan lakukan scan QRIS melalui aplikasi e-wallet atau mobile banking Anda sesuai nominal yang tertera, kemudian unggah tangkapan layar bukti pembayaran di bawah ini. Klik gambar QRIS untuk memperbesar.</p>
+                    <div x-show="metodeBayar === 'qris'" x-cloak class="mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs leading-relaxed text-indigo-900">
+                        <p class="font-semibold">Pembayaran QRIS via Midtrans Sandbox</p>
+                        <p class="mt-1">Tidak perlu mengunggah screenshot bukti pembayaran di sini. Setelah klik <strong>Kirim Pesanan</strong>, Anda akan langsung diarahkan ke tombol <strong>Bayar dengan QRIS (Midtrans Sandbox)</strong> untuk menampilkan kode QRIS dinamis sesuai nominal pesanan.</p>
                     </div>
                 </div>
 
-                <div>
+                <div x-show="metodeBayar === 'transfer_bank'">
                     <label for="bukti_bayar" class="block text-sm font-medium text-gray-700">Upload bukti pembayaran</label>
-                    <input type="file" id="bukti_bayar" name="bukti_bayar" accept="image/jpeg,image/png,image/webp" required
+                    <input type="file" id="bukti_bayar" name="bukti_bayar" accept="image/jpeg,image/png,image/webp" :required="metodeBayar === 'transfer_bank'"
                            class="mt-2 block w-full rounded-lg border border-[#DDD4C8] bg-[#FFFEFC] p-2 text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-[#F1E5D8] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#A64B2A] hover:file:bg-[#E7D4BF]">
                     <p class="mt-1 text-xs text-gray-500">Format: JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</p>
                     <x-input-error :messages="$errors->get('bukti_bayar')" class="mt-1" />
