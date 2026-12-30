@@ -34,6 +34,7 @@
         ];
         if ($user->isPemilik()) {
             $links[] = ['Laporan', 'reports', route('admin.laporan.index'), request()->routeIs('admin.laporan.*')];
+            $links[] = ['Data Pelanggan', 'customers', route('admin.pelanggan.index'), request()->routeIs('admin.pelanggan.*')];
             $links[] = ['Pengguna', 'users', route('admin.users.index'), request()->routeIs('admin.users.*')];
         }
     } else {

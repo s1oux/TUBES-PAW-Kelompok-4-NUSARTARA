@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BahanBakuController;
 use App\Http\Controllers\Admin\KategoriMenuController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\PelangganController;
 use App\Http\Controllers\Admin\PesananController as AdminPesananController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
@@ -49,6 +50,8 @@ Route::middleware(['auth', 'role:pemilik,tim_catering'])->prefix('admin')->name(
 // ---------- Khusus Pemilik ----------
 Route::middleware(['auth', 'role:pemilik'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('users', UserController::class)->except('show')->parameters(['users' => 'user']);
+    Route::get('pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');
+    Route::get('pelanggan/{pelanggan}', [PelangganController::class, 'show'])->name('pelanggan.show');
 
     Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
