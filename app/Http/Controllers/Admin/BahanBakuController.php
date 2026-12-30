@@ -10,11 +10,12 @@ class BahanBakuController extends Controller
 {
     public function index(Request $request)
     {
-        $sort = in_array($request->query('sort'), ['nama', 'stok', 'stok_minimum'], true) ? $request->query('sort') : 'nama';
+        $sort = in_array($request->query('sort'), ['nama', 'tipe', 'stok', 'stok_minimum'], true) ? $request->query('sort') : 'nama';
         $dir = $request->query('dir') === 'desc' ? 'desc' : 'asc';
 
         $bahan = BahanBaku::query()
             ->when($request->filled('q'), fn ($q) => $q->where('nama', 'like', '%' . $request->q . '%'))
+            ->when(in_array($request->query('tipe'), ['primer', 'sekunder'], true), fn ($q) => $q->where('tipe', $request->query('tipe')))
             ->when($request->query('status') === 'menipis', fn ($q) => $q->menipis())
             ->when($request->query('status') === 'aman', fn ($q) => $q->whereColumn('stok', '>', 'stok_minimum'))
             ->orderBy($sort, $dir)
@@ -26,7 +27,7 @@ class BahanBakuController extends Controller
 
     public function create()
     {
-        return view('admin.bahan-baku.form', ['bahan' => new BahanBaku(['stok' => 0, 'stok_minimum' => 0])]);
+        return view('admin.bahan-baku.form', ['bahan' => new BahanBaku(['tipe' => BahanBaku::TIPE_PRIMER, 'stok' => 0, 'stok_minimum' => 0])]);
     }
 
     public function store(Request $request)
@@ -64,6 +65,7 @@ class BahanBakuController extends Controller
         return $request->validate([
             'nama' => ['required', 'string', 'max:150'],
             'satuan' => ['required', 'string', 'max:20'],
+            'tipe' => ['required', 'in:primer,sekunder'],
             'stok' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'stok_minimum' => ['required', 'numeric', 'min:0', 'max:99999999'],
         ]);

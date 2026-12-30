@@ -4,6 +4,18 @@
         @if ($bahan->exists) @method('PUT') @endif
 
         <x-field name="nama" label="Nama Bahan" :value="$bahan->nama" autofocus />
+
+        <div>
+            <label for="tipe" class="block text-sm font-medium text-gray-700">Tipe Bahan</label>
+            <select id="tipe" name="tipe" class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                <option value="primer" @selected(old('tipe', $bahan->tipe ?? 'primer') === 'primer')>Primer — terukur per porsi (otomatis terpotong dari resep)</option>
+                <option value="sekunder" @selected(old('tipe', $bahan->tipe ?? 'primer') === 'sekunder')>Sekunder — pemakaian harian (tidak dipotong otomatis per pesanan)</option>
+            </select>
+            @error('tipe')
+                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
         <x-field name="satuan" label="Satuan" :value="$bahan->satuan" placeholder="kg, liter, butir, ..." />
 
         <div class="grid gap-4 sm:grid-cols-2">

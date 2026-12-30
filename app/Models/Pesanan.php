@@ -183,11 +183,22 @@ class Pesanan extends Model
                 throw new DomainException('Perubahan status tidak diizinkan dari status saat ini.');
             }
 
+            $statusSebelumnya = $pesanan->status;
             $update = ['status' => $statusBaru];
+
+            // Potong otomatis stok bahan baku PRIMER berdasarkan resep saat pesanan mulai diproses
+            if ($statusBaru === 'diproses' && $statusSebelumnya === 'menunggu_konfirmasi') {
+                $this->sesuaikanStokBahanPrimer($pesanan, 'kurang');
+            }
 
             if ($statusBaru === 'dibatalkan') {
                 foreach ($pesanan->detail as $d) {
                     Menu::whereKey($d->menu_id)->increment('stok_porsi', $d->qty);
+                }
+
+                // Kembalikan stok bahan baku PRIMER hanya jika sebelumnya sudah pernah diproses (sudah terpotong)
+                if ($statusSebelumnya === 'diproses') {
+                    $this->sesuaikanStokBahanPrimer($pesanan, 'tambah');
                 }
 
                 $update['status_verifikasi'] = 'ditolak';
@@ -211,6 +222,45 @@ class Pesanan extends Model
         });
 
         $this->refresh();
+    }
+
+    /**
+     * Potong atau kembalikan stok bahan baku bertipe PRIMER berdasarkan resep menu.
+     */
+    private function sesuaikanStokBahanPrimer(self $pesanan, string $arah): void
+    {
+        $details = $pesanan->detail()->with('menu.resep.bahan')->get();
+        $totalPerBahan = [];
+
+        foreach ($details as $d) {
+            $resepList = $d->menu?->resep ?? collect();
+            foreach ($resepList as $r) {
+                $bahan = $r->bahan;
+                if (! $bahan || ! $bahan->isPrimer()) {
+                    continue;
+                }
+
+                $jumlah = (float) $r->takaran_per_porsi * (int) $d->qty;
+                if ($jumlah <= 0) {
+                    continue;
+                }
+
+                $totalPerBahan[$bahan->id] = ($totalPerBahan[$bahan->id] ?? 0) + $jumlah;
+            }
+        }
+
+        foreach ($totalPerBahan as $bahanId => $jumlah) {
+            $bahan = BahanBaku::whereKey($bahanId)->lockForUpdate()->first();
+            if (! $bahan) {
+                continue;
+            }
+
+            $stokBaru = $arah === 'kurang'
+                ? max(0, (float) $bahan->stok - $jumlah)
+                : (float) $bahan->stok + $jumlah;
+
+            $bahan->update(['stok' => round($stokBaru, 2)]);
+        }
     }
 
     /** Contoh hasil: CBS-20261129-0001 */

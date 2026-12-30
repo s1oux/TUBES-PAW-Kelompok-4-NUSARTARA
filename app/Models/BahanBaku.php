@@ -10,7 +10,15 @@ class BahanBaku extends Model
 {
     protected $table = 'bahan_baku';
 
-    protected $fillable = ['nama', 'satuan', 'stok', 'stok_minimum'];
+    public const TIPE_PRIMER = 'primer';
+    public const TIPE_SEKUNDER = 'sekunder';
+
+    public const TIPE = [
+        self::TIPE_PRIMER => 'Primer',
+        self::TIPE_SEKUNDER => 'Sekunder',
+    ];
+
+    protected $fillable = ['nama', 'satuan', 'tipe', 'stok', 'stok_minimum'];
 
     protected function casts(): array
     {
@@ -23,6 +31,31 @@ class BahanBaku extends Model
     public function resep(): HasMany
     {
         return $this->hasMany(Resep::class, 'bahan_baku_id');
+    }
+
+    public function isPrimer(): bool
+    {
+        return ($this->tipe ?? self::TIPE_PRIMER) === self::TIPE_PRIMER;
+    }
+
+    public function isSekunder(): bool
+    {
+        return $this->tipe === self::TIPE_SEKUNDER;
+    }
+
+    public function getTipeLabelAttribute(): string
+    {
+        return self::TIPE[$this->tipe] ?? 'Primer';
+    }
+
+    public function scopePrimer(Builder $query): Builder
+    {
+        return $query->where('tipe', self::TIPE_PRIMER);
+    }
+
+    public function scopeSekunder(Builder $query): Builder
+    {
+        return $query->where('tipe', self::TIPE_SEKUNDER);
     }
 
     /** Bahan yang stoknya sudah di bawah atau sama dengan batas minimum */

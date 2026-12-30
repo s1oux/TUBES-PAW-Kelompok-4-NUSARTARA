@@ -37,7 +37,7 @@ class MenuController extends Controller
         return view('admin.menu.form', [
             'menu' => new Menu(['tersedia' => true, 'stok_porsi' => 0]),
             'kategori' => KategoriMenu::orderBy('nama')->get(),
-            'bahan' => BahanBaku::orderBy('nama')->get(),
+            'bahan' => BahanBaku::primer()->orderBy('nama')->get(),
             'resepMap' => [],
         ]);
     }
@@ -64,7 +64,7 @@ class MenuController extends Controller
         return view('admin.menu.form', [
             'menu' => $menu,
             'kategori' => KategoriMenu::orderBy('nama')->get(),
-            'bahan' => BahanBaku::orderBy('nama')->get(),
+            'bahan' => BahanBaku::primer()->orderBy('nama')->get(),
             'resepMap' => $menu->resep->pluck('takaran_per_porsi', 'bahan_baku_id')->map(fn ($v) => (float) $v)->all(),
         ]);
     }
