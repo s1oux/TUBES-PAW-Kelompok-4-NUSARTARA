@@ -1,0 +1,2 @@
+@props(['label','value','hint'=>null])
+<div class="cbs-card relative overflow-hidden p-5"><div class="absolute right-0 top-0 h-20 w-20 translate-x-7 -translate-y-7 rounded-full bg-[#F3E8DC]"></div><p class="relative text-sm font-medium text-gray-500">{{ $label }}</p><p class="relative mt-2 text-2xl font-bold tracking-tight text-gray-900">{{ $value }}</p>@if($hint)<p class="relative mt-1 text-xs text-gray-400">{{ $hint }}</p>@endif</div>

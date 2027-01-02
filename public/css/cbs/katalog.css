@@ -1,0 +1,178 @@
+/* katalog.css — Katalog Menu & Kalkulator Pax (Catering Bu Sar)
+   Semua aturan di-scope ke .cbs-katalog agar tidak bentrok dengan Tailwind CDN dan override di head.blade.php.
+   Token berasal dari variables.css. Animasi hanya memakai opacity & transform. */
+
+.cbs-katalog { font-family: var(--font-body); font-size: var(--fs-md); line-height: var(--lh-body); color: var(--color-text); background: var(--color-bg); }
+.cbs-katalog *, .cbs-katalog *::before, .cbs-katalog *::after { box-sizing: border-box; }
+.cbs-katalog [hidden] { display: none !important; }
+.cbs-katalog :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.cbs-katalog .cbs-wrap { width: min(100% - 2rem, var(--container)); margin-inline: auto; }
+.cbs-katalog button, .cbs-katalog input { font: inherit; color: inherit; }
+.cbs-katalog a { color: inherit; }
+.cbs-katalog .search input { border-radius: var(--radius-pill) !important; background-color: var(--color-surface) !important; }
+.cbs-katalog .qty__input { border-radius: 0 !important; border: 0 !important; background-color: transparent !important; box-shadow: none !important; }
+.cbs-katalog .alert-slot { margin-top: var(--space-5); }
+.cbs-katalog .note { background: var(--color-accent-soft); color: var(--color-primary-dark); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: var(--fs-sm); margin-bottom: var(--space-4); }
+.cbs-katalog .grid__status { grid-column: 1 / -1; padding: var(--space-6); text-align: center; }
+
+.cbs-katalog *,
+.cbs-katalog *::before,
+.cbs-katalog *::after { box-sizing: border-box; }
+.cbs-katalog [hidden] { display: none !important; }
+.cbs-katalog { margin: 0; font-family: var(--font-body); font-size: var(--fs-md); line-height: var(--lh-body);
+       color: var(--color-text); background: var(--color-bg); }
+.cbs-katalog h1,
+.cbs-katalog h2,
+.cbs-katalog h3 { font-family: var(--font-heading); line-height: var(--lh-tight); margin: 0 0 var(--space-3); }
+.cbs-katalog button,
+.cbs-katalog input { font: inherit; color: inherit; }
+.cbs-katalog .muted { color: var(--color-text-muted); font-size: var(--fs-sm); }
+.cbs-katalog .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cbs-katalog :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.cbs-katalog .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px;
+       padding: var(--space-2) var(--space-5); border: 1.5px solid transparent; border-radius: var(--radius-pill);
+       font-weight: 600; text-decoration: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease), background var(--dur-fast); }
+.cbs-katalog .btn:active:not(:disabled) { transform: scale(.97); }
+.cbs-katalog .btn--primary { background: var(--color-primary); color: var(--color-on-primary); }
+.cbs-katalog .btn--primary:hover:not(:disabled) { background: var(--color-primary-dark); }
+.cbs-katalog .btn--ghost { background: transparent; border-color: var(--color-primary); color: var(--color-primary); }
+.cbs-katalog .btn--text { background: transparent; color: var(--color-text-muted); text-decoration: underline; min-height: 36px; }
+.cbs-katalog .btn--block { width: 100%; }
+.cbs-katalog .btn:disabled { opacity: .45; cursor: not-allowed; }
+.cbs-katalog .icon-btn { width: 40px; height: 40px; border-radius: var(--radius-pill); border: 1px solid var(--color-border);
+            background: var(--color-surface); cursor: pointer; }
+
+.cbs-katalog .hero {
+    background:
+        linear-gradient(100deg, rgba(41, 43, 39, 0.85) 0%, rgba(41, 43, 39, 0.55) 60%, rgba(41, 43, 39, 0.35) 100%),
+        url('/images/hero-bg.jpg') center 48% / cover no-repeat;
+    min-height: clamp(420px, 42vw, 560px);
+    display: flex;
+    align-items: center;
+    padding-block: var(--space-7);
+}
+.cbs-katalog .hero__inner { display: grid; gap: var(--space-6); align-items: center; grid-template-columns: 1.4fr 1fr; }
+.cbs-katalog .hero .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: var(--fs-xs); font-weight: 600; color: #D99A55; }
+.cbs-katalog .hero h1 { font-size: var(--fs-2xl); max-width: 18ch; color: #FFFFFF; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
+.cbs-katalog .hero__lead { max-width: 52ch; color: rgba(255, 255, 255, 0.9); font-size: var(--fs-lg); }
+.cbs-katalog .hero .btn--ghost { border-color: rgba(255, 255, 255, 0.8); color: #FFFFFF; }
+.cbs-katalog .hero .btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.cbs-katalog .hero__facts { display: grid; gap: var(--space-3); }
+.cbs-katalog .hero__facts li { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow-sm); display: grid; }
+.cbs-katalog .hero__facts strong { font-family: var(--font-heading); font-size: var(--fs-lg); color: var(--color-primary); }
+.cbs-katalog .hero__facts span { color: var(--color-text-muted); font-size: var(--fs-sm); }
+
+.cbs-katalog .layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--summary-w); gap: var(--space-6); padding-block: var(--space-7); align-items: start; }
+.cbs-katalog .catalog__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.cbs-katalog .catalog__head h2 { font-size: var(--fs-xl); }
+.cbs-katalog .toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+.cbs-katalog .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cbs-katalog .chip { min-height: 40px; padding: var(--space-1) var(--space-4); border-radius: var(--radius-pill); border: 1px solid var(--color-border);
+        background: var(--color-surface); cursor: pointer; font-weight: 500; transition: transform var(--dur-fast) var(--ease), background var(--dur-fast); }
+.cbs-katalog .chip:hover { background: var(--color-surface-2); }
+.cbs-katalog .chip[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.cbs-katalog .search input { min-height: 44px; width: min(100%, 280px); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
+                border: 1px solid var(--color-border); background: var(--color-surface); }
+.cbs-katalog .grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.cbs-katalog .card { display: flex; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+        transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.cbs-katalog .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.cbs-katalog .card.is-selected { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-soft), var(--shadow-md); }
+.cbs-katalog .card.is-soldout { opacity: .6; }
+.cbs-katalog .card__media { aspect-ratio: 16 / 10; display: grid; place-items: center; font-size: 3rem; background: var(--color-surface-2); position: relative; }
+.cbs-katalog .card__media[data-kat="nasi-box"] { background: linear-gradient(135deg, #F3E3D6, #E8C9AE); }
+.cbs-katalog .card__media[data-kat="prasmanan"] { background: linear-gradient(135deg, #F8EBCF, #EBCF93); }
+.cbs-katalog .card__media[data-kat="snack-box"] { background: linear-gradient(135deg, #E7EBD8, #C9D3A8); }
+.cbs-katalog .card__media[data-kat="tumpeng"] { background: linear-gradient(135deg, #F6E2B5, #E2B866); }
+.cbs-katalog .card__tag { position: absolute; top: var(--space-3); left: var(--space-3); font-size: var(--fs-xs); font-weight: 600;
+             padding: 2px var(--space-3); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-secondary); }
+.cbs-katalog .card__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); flex: 1; }
+.cbs-katalog .card__title { font-size: var(--fs-lg); margin: 0; }
+.cbs-katalog .card__desc { color: var(--color-text-muted); font-size: var(--fs-sm); margin: 0; flex: 1; }
+.cbs-katalog .card__price { font-weight: 700; color: var(--color-primary); }
+.cbs-katalog .card__price small { font-weight: 400; color: var(--color-text-muted); }
+.cbs-katalog .card__stock { font-size: var(--fs-xs); color: var(--color-text-muted); margin: 0; }
+.cbs-katalog .card__stock.is-low { color: var(--color-danger); font-weight: 600; }
+.cbs-katalog .qty { display: inline-flex; align-items: center; align-self: flex-start; border: 1.5px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); }
+.cbs-katalog .qty__btn { width: 44px; height: 44px; border: 0; background: transparent; font-size: 1.25rem; cursor: pointer; border-radius: var(--radius-pill); transition: transform var(--dur-fast) var(--ease); }
+.cbs-katalog .qty__btn:hover:not(:disabled) { background: var(--color-primary-soft); }
+.cbs-katalog .qty__btn:active:not(:disabled) { transform: scale(.9); }
+.cbs-katalog .qty__btn:disabled { opacity: .35; cursor: not-allowed; }
+.cbs-katalog .qty__input { width: 56px; text-align: center; border: 0; background: transparent; font-weight: 600; -moz-appearance: textfield; appearance: textfield; }
+.cbs-katalog .qty__input::-webkit-outer-spin-button,
+.cbs-katalog .qty__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cbs-katalog .qty__input.is-invalid { color: var(--color-danger); }
+.cbs-katalog .empty { text-align: center; padding: var(--space-7) var(--space-4); background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: var(--radius-lg); }
+.cbs-katalog .empty__glyph { font-size: 2.5rem; margin: 0; }
+.cbs-katalog .summary { position: sticky; top: calc(var(--header-h) + var(--space-4)); background: var(--color-surface); border: 1px solid var(--color-border);
+           border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: var(--space-5); max-height: calc(100dvh - var(--header-h) - var(--space-6)); overflow-y: auto; }
+.cbs-katalog .summary__head { display: flex; align-items: center; justify-content: space-between; }
+.cbs-katalog .summary__head h2 { font-size: var(--fs-lg); }
+.cbs-katalog .summary__close { display: none; }
+.cbs-katalog .progress { margin-bottom: var(--space-4); }
+.cbs-katalog .progress__label { display: flex; justify-content: space-between; font-size: var(--fs-sm); font-weight: 600; margin-bottom: var(--space-2); }
+.cbs-katalog .progress__track { height: 10px; background: var(--color-surface-2); border-radius: var(--radius-pill); overflow: hidden; }
+.cbs-katalog .progress__bar { height: 100%; width: 100%; background: var(--color-accent); border-radius: var(--radius-pill);
+                 transform: scaleX(0); transform-origin: left center; transition: transform var(--dur) var(--ease), background var(--dur); }
+.cbs-katalog .progress__bar.is-met { background: var(--color-secondary); }
+.cbs-katalog .summary__list { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.cbs-katalog .summary__item { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--space-3); font-size: var(--fs-sm); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.cbs-katalog .summary__item b { font-weight: 600; }
+.cbs-katalog .summary__item span:last-child { font-weight: 600; }
+.cbs-katalog .summary__item small { color: var(--color-text-muted); grid-column: 1 / -1; }
+.cbs-katalog .summary__empty { margin-bottom: var(--space-4); }
+.cbs-katalog .totals { margin: 0 0 var(--space-4); display: grid; gap: var(--space-2); }
+.cbs-katalog .totals div { display: flex; justify-content: space-between; }
+.cbs-katalog .totals dt { color: var(--color-text-muted); }
+.cbs-katalog .totals dd { margin: 0; font-weight: 600; }
+.cbs-katalog .totals__grand { padding-top: var(--space-3); border-top: 1px solid var(--color-border); font-size: var(--fs-lg); }
+.cbs-katalog .totals__grand dd { color: var(--color-primary); font-family: var(--font-heading); font-size: var(--fs-xl); }
+.cbs-katalog .form-error { color: var(--color-danger); font-size: var(--fs-sm); font-weight: 500; }
+.cbs-katalog .story { background: var(--color-surface-2); padding-block: var(--space-7); }
+.cbs-katalog .story h2 { text-align: center; font-size: var(--fs-xl); margin-bottom: var(--space-6); }
+.cbs-katalog .story__grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(3, 1fr); }
+.cbs-katalog .story__card { background: var(--color-surface); padding: var(--space-5); border-radius: var(--radius-lg); border-top: 4px solid var(--color-secondary); }
+.cbs-katalog .mobile-bar { display: none; }
+.cbs-katalog .scrim { position: fixed; inset: 0; background: rgba(43, 29, 20, .45); z-index: calc(var(--z-sheet) - 1); }
+.cbs-katalog .toast { position: fixed; left: 50%; bottom: var(--space-6); z-index: var(--z-toast); transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+         background: var(--color-text); color: var(--color-bg); padding: var(--space-3) var(--space-5); border-radius: var(--radius-pill);
+         transition: transform var(--dur) var(--ease), opacity var(--dur); max-width: calc(100% - 2rem); }
+.cbs-katalog .toast.is-show { transform: translate(-50%, 0); opacity: 1; }
+.cbs-katalog .reveal { opacity: 0; transform: translateY(20px); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
+.cbs-katalog .reveal.is-visible { opacity: 1; transform: none; }
+.cbs-katalog .card.is-enter { animation: cbsCardIn var(--dur) var(--ease) both; }
+@keyframes cbsCardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 960px) {
+.cbs-katalog .layout { grid-template-columns: 1fr; padding-bottom: 110px; }
+.cbs-katalog .hero__inner { grid-template-columns: 1fr; }
+.cbs-katalog .story__grid { grid-template-columns: 1fr; }
+.cbs-katalog .summary { position: fixed; inset: auto 0 0 0; z-index: var(--z-sheet); max-height: 85dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+             transform: translateY(105%); transition: transform var(--dur) var(--ease); }
+.cbs-katalog .summary.is-open { transform: translateY(0); }
+.cbs-katalog .summary__close { display: inline-block; }
+.cbs-katalog .mobile-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); position: fixed; inset: auto var(--space-3) var(--space-3) var(--space-3);
+                z-index: calc(var(--z-sheet) - 2); min-height: 56px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill);
+                background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--shadow-lg); cursor: pointer; }
+.cbs-katalog .mobile-bar__cta { font-weight: 700; }
+}
+@media (max-width: 520px) {
+.cbs-katalog .grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+.cbs-katalog *,
+.cbs-katalog *::before,
+.cbs-katalog *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+.cbs-katalog .reveal { opacity: 1; transform: none; }
+}
+
+/* Foto menu dari storage (kolom menu.foto); jika kosong dipakai glyph kategori */
+.cbs-katalog .card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cbs-katalog .card__tag { z-index: 1; }
+.cbs-katalog .qty__input:focus { outline: none; }
+
+/* Reset ringan (menggantikan perilaku Tailwind preflight bila tidak termuat) */
+.cbs-katalog ul { margin: 0; padding: 0; list-style: none; }
+.cbs-katalog p { margin: 0 0 var(--space-3); }
+.cbs-katalog .empty h3,
+.cbs-katalog .story__card h3 { font-size: var(--fs-lg); }
